@@ -1,7 +1,95 @@
 const { EmbedBuilder } = require('discord.js');
-const { getPresencas, savePresencas, getAusencias, saveAusencias, getConfig } = require('../database/db');
+const { getPresencas, savePresencas, getAusencias, saveAusencias, getConfig, getDkp } = require('../database/db');
 const { getMember, getMemberDkp, addDkp, findMemberByNickOrId, resolveMembersBatch } = require('./memberService');
 const { calculateDkpReward } = require('./dkpCalculator');
+
+/**
+ * Retorna a chave do ciclo diário de Geena (YYYY-MM-DD em BRT com virada às 05:00 AM),
+ * garantindo que uma Geena 23:00 lançada após a meia-noite (ex: 01:48) conte no mesmo dia.
+ */
+function getGeenaCycleKey(dateInput = Date.now()) {
+  const ts = typeof dateInput === 'number' ? dateInput : new Date(dateInput).getTime();
+  // UTC-3 (BRT) - 5h (virada às 05:00 BRT) = UTC - 8h
+  const shifted = new Date(ts - 8 * 60 * 60 * 1000);
+  return shifted.toISOString().slice(0, 10);
+}
+
+/**
+ * Normaliza o slot da Geena para evitar contagem dupla caso o mesmo horário seja lançado em 2 lotes.
+ */
+function normalizeGeenaSlot(eventKey, eventName) {
+  const k = (eventKey || '').toLowerCase().trim();
+  const n = (eventName || '').toLowerCase().trim();
+  if (!k.includes('geena') && !n.includes('geena')) return null;
+
+  if (k === 'geena_15' || n.includes('15')) return 'geena_15';
+  if (k === 'geena_19' || n.includes('19')) return 'geena_19';
+  if (k === 'geena_23' || n.includes('23')) return 'geena_23';
+  if (k === 'geena_lv100' || n.includes('100')) return 'geena_lv100';
+  return k || n;
+}
+
+/**
+ * Avalia se o membro desbloqueou o bônus de Combo Diário de Geena (2/3 = +20 DKP, 3/3 = +35 DKP).
+ */
+function evaluateGeenaDailyCombo({ userId, eventKey, eventName, nowTs = Date.now() }) {
+  const config = getConfig();
+  const comboCfg = config.geenaCombo || { enabled: true, tier2Bonus: 20, tier3Bonus: 35 };
+  if (comboCfg.enabled === false) {
+    return { isGeena: false, comboBonus: 0, comboTier: 0, countToday: 0, slot: null };
+  }
+
+  const slot = normalizeGeenaSlot(eventKey, eventName);
+  if (!slot) {
+    return { isGeena: false, comboBonus: 0, comboTier: 0, countToday: 0, slot: null };
+  }
+
+  const currentCycle = getGeenaCycleKey(nowTs);
+  const dkpData = getDkp();
+  const userHistory = (dkpData.history || []).filter(h => h.userId === userId);
+
+  const slotsToday = new Set();
+  let tier2PaidToday = false;
+  let tier3PaidToday = false;
+
+  for (const h of userHistory) {
+    const entryCycle = getGeenaCycleKey(h.date || h.createdAt || nowTs);
+    if (entryCycle !== currentCycle) continue;
+
+    const meta = h.meta || {};
+    const isPresenceEntry = meta.isEvent || (h.reason && (h.reason.startsWith('Presença') || h.reason.startsWith('Contestação Aprovada')));
+    if (!isPresenceEntry) continue;
+
+    const histSlot = normalizeGeenaSlot(meta.eventKey, meta.eventName || h.reason);
+    if (histSlot) {
+      slotsToday.add(histSlot);
+    }
+
+    if (meta.geenaComboTier === 2 || meta.geenaComboTier === '2_and_3') tier2PaidToday = true;
+    if (meta.geenaComboTier === 3 || meta.geenaComboTier === '2_and_3') tier3PaidToday = true;
+  }
+
+  slotsToday.add(slot);
+  const countToday = slotsToday.size;
+
+  const tier2Bonus = comboCfg.tier2Bonus ?? 20;
+  const tier3Bonus = comboCfg.tier3Bonus ?? 35;
+
+  const unlockTier2 = countToday >= 2 && !tier2PaidToday;
+  const unlockTier3 = countToday >= 3 && !tier3PaidToday;
+
+  const comboBonus = (unlockTier2 ? tier2Bonus : 0) + (unlockTier3 ? tier3Bonus : 0);
+  const comboTier = (unlockTier2 && unlockTier3) ? '2_and_3' : (unlockTier3 ? 3 : (unlockTier2 ? 2 : 0));
+
+  return {
+    isGeena: true,
+    slot,
+    cycle: currentCycle,
+    countToday,
+    comboBonus,
+    comboTier
+  };
+}
 
 function recordEventAttendance({ eventKey, eventName, customBaseDkp = null, membersList, registeredBy, lastHitInput = null }) {
   const config = getConfig();
@@ -105,16 +193,31 @@ function recordEventAttendance({ eventKey, eventName, customBaseDkp = null, memb
 
     // Se tiver last hit, adiciona +10 DKP direto sem multiplicador
     const bonusDkp = isLastHit ? LAST_HIT_BONUS : 0;
-    const totalAwardedDkp = calc.finalDkp + bonusDkp;
+
+    // Checa bônus de Combo Diário de Geena (2/3 = +20 DKP, 3/3 = +35 DKP)
+    const comboEval = (!calc.cutoffStatus.isCut && calc.finalDkp > 0)
+      ? evaluateGeenaDailyCombo({ userId: memberId, eventKey, eventName: resolvedEventName })
+      : { isGeena: false, comboBonus: 0, comboTier: 0, countToday: 0 };
+
+    const geenaComboBonus = comboEval.comboBonus || 0;
+    const totalAwardedDkp = calc.finalDkp + bonusDkp + geenaComboBonus;
 
     if (!calc.cutoffStatus.isCut && totalAwardedDkp > 0) {
-      const reasonText = isLastHit
-        ? `Presença (${calc.finalDkp} DKP) + Last Hit (+${LAST_HIT_BONUS} DKP): ${resolvedEventName}`
+      const bonusParts = [];
+      if (isLastHit) bonusParts.push(`Last Hit (+${LAST_HIT_BONUS} DKP)`);
+      if (geenaComboBonus > 0) {
+        const comboLabel = comboEval.countToday >= 3 ? 'Combo 3/3' : 'Combo 2/3';
+        bonusParts.push(`${comboLabel} (+${geenaComboBonus} DKP)`);
+      }
+
+      const reasonText = bonusParts.length > 0
+        ? `Presença (${calc.finalDkp} DKP) + ${bonusParts.join(' + ')}: ${resolvedEventName}`
         : `Presença: ${resolvedEventName}`;
 
       const credit = addDkp(memberId, totalAwardedDkp, reasonText, {
         isEvent: true,
         eventId,
+        eventKey,
         eventName: resolvedEventName,
         baseDkp,
         cp,
@@ -124,6 +227,9 @@ function recordEventAttendance({ eventKey, eventName, customBaseDkp = null, memb
         finalDkp: calc.finalDkp,
         isLastHit: !!isLastHit,
         lastHitBonus: bonusDkp,
+        geenaComboBonus,
+        geenaComboTier: comboEval.comboTier,
+        geenaComboCount: comboEval.countToday,
         registeredBy
       });
       newBalance = credit.newBalance;
@@ -139,6 +245,9 @@ function recordEventAttendance({ eventKey, eventName, customBaseDkp = null, memb
       noCpApproved: false,
       isLastHit: !!isLastHit,
       lastHitBonus: bonusDkp,
+      geenaComboBonus,
+      geenaComboTier: comboEval.comboTier,
+      geenaComboCount: comboEval.countToday,
       calc,
       totalAwardedDkp,
       newTotalDkp: newBalance
@@ -219,10 +328,19 @@ function approvePresenceDispute(disputeId, approvedBy) {
   const baseDkp = eventConfig.baseDkp || 30;
 
   const calc = calculateDkpReward({ baseDkp, cp, level });
+  const comboEval = (!calc.cutoffStatus.isCut && calc.finalDkp > 0)
+    ? evaluateGeenaDailyCombo({ userId: dispute.userId, eventKey: dispute.eventKey, eventName: dispute.eventName })
+    : { isGeena: false, comboBonus: 0, comboTier: 0, countToday: 0 };
+
+  const geenaComboBonus = comboEval.comboBonus || 0;
+  const totalAwardedDkp = calc.finalDkp + geenaComboBonus;
 
   let newBalance = 0;
-  if (!calc.cutoffStatus.isCut && calc.finalDkp > 0) {
-    const credit = addDkp(dispute.userId, calc.finalDkp, `Contestação Aprovada: ${dispute.eventName}`, {
+  if (!calc.cutoffStatus.isCut && totalAwardedDkp > 0) {
+    const comboSuffix = geenaComboBonus > 0
+      ? ` + Combo ${comboEval.countToday >= 3 ? '3/3' : '2/3'} (+${geenaComboBonus} DKP)`
+      : '';
+    const credit = addDkp(dispute.userId, totalAwardedDkp, `Contestação Aprovada${comboSuffix}: ${dispute.eventName}`, {
       isEvent: true,
       eventName: dispute.eventName,
       eventKey: dispute.eventKey,
@@ -231,6 +349,9 @@ function approvePresenceDispute(disputeId, approvedBy) {
       cp,
       level,
       finalDkp: calc.finalDkp,
+      geenaComboBonus,
+      geenaComboTier: comboEval.comboTier,
+      geenaComboCount: comboEval.countToday,
       approvedBy
     });
     newBalance = credit.newBalance;
@@ -239,10 +360,12 @@ function approvePresenceDispute(disputeId, approvedBy) {
   dispute.status = 'approved';
   dispute.approvedBy = approvedBy;
   dispute.approvedAt = new Date().toISOString();
-  dispute.awardedDkp = calc.finalDkp;
+  dispute.awardedDkp = totalAwardedDkp;
+  dispute.geenaComboBonus = geenaComboBonus;
+  dispute.geenaComboCount = comboEval.countToday;
 
   savePresencas(presencas);
-  return { success: true, dispute, calc, newBalance };
+  return { success: true, dispute, calc, totalAwardedDkp, geenaComboBonus, geenaComboCount: comboEval.countToday, newBalance };
 }
 
 function rejectPresenceDispute(disputeId, rejectedBy, reason) {
@@ -291,14 +414,20 @@ function registerAbsence({ userId, userTag, startDate, endDate, eventOrDate, rea
 
 function formatPresenceMemberLine(m) {
   const lastHitTag = m.isLastHit ? ' • 🎯 **[LAST HIT +10 DKP]**' : '';
+  let comboTag = '';
+  if (m.geenaComboBonus && m.geenaComboBonus > 0) {
+    comboTag = m.geenaComboCount >= 3
+      ? ` • 👑 **[FULL GEENA 3/3 +${m.geenaComboBonus} DKP]**`
+      : ` • 🔥 **[COMBO 2/3 +${m.geenaComboBonus} DKP]**`;
+  }
   const points = m.totalAwardedDkp || m.calc?.finalDkp || 0;
   if (m.calc?.cutoffStatus?.isCut) {
     return `🚫 <@${m.userId}> (${m.nick || m.userTag}): **0 DKP** *(Cortado: ${m.calc.cutoffStatus.details?.failedReason || 'Meta não atingida'})*${lastHitTag}`;
   }
   if (m.calc?.cutoffStatus?.inGracePeriod) {
-    return `⚠️ <@${m.userId}> (${m.nick || m.userTag}): **+${points} DKP** *(Aviso: meta vence em ${m.calc.cutoffStatus.details?.daysLeft || 0}d)*${lastHitTag}`;
+    return `⚠️ <@${m.userId}> (${m.nick || m.userTag}): **+${points} DKP** *(Aviso: meta vence em ${m.calc.cutoffStatus.details?.daysLeft || 0}d)*${lastHitTag}${comboTag}`;
   }
-  return `• <@${m.userId}> (${m.nick || m.userTag}): **+${points} DKP** *(Mult: ${m.calc?.combinedMultiplier || '1.00'}x)*${lastHitTag}`;
+  return `• <@${m.userId}> (${m.nick || m.userTag}): **+${points} DKP** *(Mult: ${m.calc?.combinedMultiplier || '1.00'}x)*${lastHitTag}${comboTag}`;
 }
 
 function buildPresenceResultEmbeds({ rec, userId, unresolved = [], voiceChannelId = null, chunkSize = 20 }) {
@@ -389,5 +518,8 @@ module.exports = {
   rejectPresenceDispute,
   registerAbsence,
   formatPresenceMemberLine,
-  buildPresenceResultEmbeds
+  buildPresenceResultEmbeds,
+  evaluateGeenaDailyCombo,
+  getGeenaCycleKey,
+  normalizeGeenaSlot
 };

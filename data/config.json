@@ -89,5 +89,10 @@
     "antiSnipingThresholdSeconds": 60,
     "antiSnipingExtensionSeconds": 120,
     "minBidIncrement": 1
+  },
+  "geenaCombo": {
+    "enabled": true,
+    "tier2Bonus": 20,
+    "tier3Bonus": 35
   }
 }

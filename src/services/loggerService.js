@@ -35,8 +35,14 @@ async function logAttendance({ client, eventName, baseDkp, registeredBy, awarded
 
     const lines = chunk.map(m => {
       const lhText = m.isLastHit ? ' • 🎯 **Last Hit: +10 DKP**' : '';
+      let comboText = '';
+      if (m.geenaComboBonus && m.geenaComboBonus > 0) {
+        comboText = m.geenaComboCount >= 3
+          ? ` • 👑 **Full Geena 3/3: +${m.geenaComboBonus} DKP**`
+          : ` • 🔥 **Combo 2/3: +${m.geenaComboBonus} DKP**`;
+      }
       const points = m.totalAwardedDkp || m.calc?.finalDkp || 0;
-      return `• <@${m.userId}> (\`${m.nick || m.userTag}\`): **+${points} DKP** *(Saldo: \`${m.newTotalDkp} DKP\`${lhText})*`;
+      return `• <@${m.userId}> (\`${m.nick || m.userTag}\`): **+${points} DKP** *(Saldo: \`${m.newTotalDkp} DKP\`${lhText}${comboText})*`;
     });
 
     const isFirst = page === 1;

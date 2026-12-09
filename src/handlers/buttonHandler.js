@@ -401,12 +401,19 @@ async function handleButtonClick(interaction) {
       return interaction.reply({ content: `❌ ${res.error}`, flags: MessageFlags.Ephemeral });
     }
 
+    const totalAwarded = res.totalAwardedDkp ?? res.calc.finalDkp;
+    const comboInfo = (res.geenaComboBonus && res.geenaComboBonus > 0)
+      ? (res.geenaComboCount >= 3
+        ? ` + 👑 Full Geena 3/3 (+${res.geenaComboBonus} DKP)`
+        : ` + 🔥 Combo 2/3 (+${res.geenaComboBonus} DKP)`)
+      : '';
+
     const origEmbed = interaction.message.embeds[0];
     const newEmbed = EmbedBuilder.from(origEmbed)
       .setColor('#2ECC71')
       .setTitle('✅ CONTESTAÇÃO DE PRESENÇA APROVADA')
       .addFields(
-        { name: 'DKP Creditado', value: `+**${res.calc.finalDkp}** DKP (Mult. CP: ${res.calc.multCp}x, Mult. Nv: ${res.calc.multLvl}x)`, inline: false },
+        { name: 'DKP Creditado', value: `+**${totalAwarded}** DKP (Mult. CP: ${res.calc.multCp}x, Mult. Nv: ${res.calc.multLvl}x${comboInfo})`, inline: false },
         { name: 'Aprovado por', value: `<@${user.id}>`, inline: true }
       );
 
@@ -418,7 +425,7 @@ async function handleButtonClick(interaction) {
       eventName: res.dispute.eventName,
       userId: res.dispute.userId,
       userTag: res.dispute.userTag,
-      dkpEarned: res.calc.finalDkp,
+      dkpEarned: totalAwarded,
       approvedBy: user.id,
       newBalance: res.newBalance
     });

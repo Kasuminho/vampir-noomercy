@@ -471,8 +471,14 @@ async function handleSlashCommand(interaction) {
       });
 
       const lastHitText = awarded.isLastHit ? '\n🎯 **Bônus de Last Hit:** +10 DKP' : '';
+      const comboText = (awarded.geenaComboBonus && awarded.geenaComboBonus > 0)
+        ? (awarded.geenaComboCount >= 3
+          ? `\n👑 **Bônus Full Geena (3/3):** +${awarded.geenaComboBonus} DKP`
+          : `\n🔥 **Bônus Combo Geena (2/3):** +${awarded.geenaComboBonus} DKP`)
+        : '';
+      const totalPts = awarded.totalAwardedDkp || awarded.calc.finalDkp;
       return interaction.reply({
-        content: `✅ Presença marcada para <@${targetUser.id}> no evento **${rec.eventName}**!\nDKP Concedido: **+${awarded.calc.finalDkp} DKP** (Mult CP: ${awarded.calc.multCp}x, Mult Nv: ${awarded.calc.multLvl}x).${lastHitText}`,
+        content: `✅ Presença marcada para <@${targetUser.id}> no evento **${rec.eventName}**!\nDKP Concedido: **+${totalPts} DKP** (Base+Mult: +${awarded.calc.finalDkp} DKP • CP: ${awarded.calc.multCp}x, Nv: ${awarded.calc.multLvl}x).${lastHitText}${comboText}`,
         ephemeral: false
       });
     }
