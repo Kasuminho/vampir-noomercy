@@ -218,6 +218,15 @@ function getSlashCommands() {
         sub.setName('consultar')
           .setDescription('Consulta a ficha completa de um membro (CP, Nível, Presenças, DKP, prints).')
           .addStringOption(opt => opt.setName('membro').setDescription('Nick in-game, @menção ou ID do membro').setRequired(true))
+      )
+      .addSubcommand(sub =>
+        sub.setName('remover')
+          .setDescription('Remove um ou mais membros do cadastro/DKP e zera os cargos que o bot conseguir.')
+          .addStringOption(opt =>
+            opt.setName('jogadores')
+              .setDescription('Nick(s) in-game, @menção(ões) ou ID(s) separados por vírgula ou espaço')
+              .setRequired(true)
+          )
       ),
 
     // 14. /leiloes (Acesso Geral para Membros e Staff)

@@ -7,7 +7,7 @@ const {
   MessageFlags,
   PermissionFlagsBits
 } = require('discord.js');
-const { submitCpUpdate, getMember, getMemberDkp, getCpRanking, resolveMembersBatch } = require('../services/memberService');
+const { submitCpUpdate, getMember, getMemberDkp, getCpRanking, resolveMembersBatch, removeMemberAndStripRoles } = require('../services/memberService');
 const { calculateDkpReward } = require('../services/dkpCalculator');
 const { recordEventAttendance, submitPresenceDispute, registerAbsence, buildPresenceResultEmbeds } = require('../services/presenceService');
 const { startAuction, placeBid, finalizeAuction, renderAuctionEmbed, updateAuctionDisplay, createAuctionPost, closeAuctionThread } = require('../services/auctionService');
@@ -869,6 +869,90 @@ async function handleSlashCommand(interaction) {
       }
 
       return interaction.editReply({ embeds: [result.embed] });
+    }
+
+    if (sub === 'remover') {
+      const inputJogadores = options.getString('jogadores');
+      const { resolved, unresolved } = resolveMembersBatch(inputJogadores);
+
+      // Tenta resolver nomes que não estavam no cadastro de membros, buscando no Discord
+      const stillUnresolved = [];
+      if (unresolved.length > 0 && guild) {
+        await guild.members.fetch().catch(() => {});
+        for (const token of unresolved) {
+          const clean = token.replace(/^@/, '').trim().toLowerCase();
+          const discordMatch = guild.members.cache.find(m =>
+            m.user.username.toLowerCase() === clean ||
+            m.displayName.toLowerCase() === clean
+          );
+          if (discordMatch && !resolved.some(r => r.id === discordMatch.id)) {
+            resolved.push({
+              id: discordMatch.id,
+              tag: discordMatch.user.tag || discordMatch.displayName,
+              nick: discordMatch.displayName
+            });
+          } else {
+            stillUnresolved.push(token);
+          }
+        }
+      } else {
+        stillUnresolved.push(...unresolved);
+      }
+
+      if (resolved.length === 0) {
+        return interaction.editReply({
+          content: `❌ Nenhum jogador válido foi encontrado.\n${stillUnresolved.length > 0 ? `Não encontrados: \`${stillUnresolved.join(', ')}\`` : ''}`
+        });
+      }
+
+      const results = [];
+      for (const target of resolved) {
+        const res = await removeMemberAndStripRoles({ userId: target.id, guild });
+        results.push({ ...res, fallbackLabel: target.nick || target.tag || target.id });
+      }
+
+      const lines = results.map(r => {
+        const label = r.nick ? `**${r.nick}** (<@${r.userId}>)` : `<@${r.userId}>`;
+        const dbStatus = (r.hadMemberRecord || r.hadDkpRecord) ? '🗑️ Removido do cadastro/DKP' : 'ℹ️ Não estava no cadastro';
+        let roleStatus = '⚠️ Não está no servidor';
+        if (r.foundInGuild) {
+          if (r.removedRoles.length > 0) {
+            roleStatus = `🧹 Cargos removidos (${r.removedRoles.length}): \`${r.removedRoles.join(', ')}\``;
+          } else {
+            roleStatus = '🧹 Sem cargos removíveis';
+          }
+          if (r.failedOrHigherRoles.length > 0) {
+            roleStatus += ` *(Mantidos/acima do bot: \`${r.failedOrHigherRoles.join(', ')}\`)*`;
+          }
+        }
+        return `• ${label}\n  └ ${dbStatus} • ${roleStatus}`;
+      });
+
+      const embed = new EmbedBuilder()
+        .setTitle(`🧹 REMOÇÃO DE MEMBROS CONCLUÍDA (${results.length})`)
+        .setColor('#E74C3C')
+        .setDescription(lines.join('\n\n').slice(0, 4000))
+        .setFooter({ text: `Executado por ${user.tag || user.username}` })
+        .setTimestamp();
+
+      if (stillUnresolved.length > 0) {
+        embed.addFields({
+          name: '⚠️ Não Encontrados',
+          value: `\`${stillUnresolved.join(', ')}\``,
+          inline: false
+        });
+      }
+
+      // Loga em #logs-dkp se configurado
+      const logsChId = channels['logs-dkp'];
+      if (logsChId) {
+        const logCh = await interaction.client.channels.fetch(logsChId).catch(() => null);
+        if (logCh) {
+          await logCh.send({ embeds: [embed] }).catch(() => {});
+        }
+      }
+
+      return interaction.editReply({ embeds: [embed] });
     }
   }
 }

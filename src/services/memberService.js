@@ -1,4 +1,4 @@
-const { getMembers, saveMembers, getDkp, saveDkp, getLeiloes } = require('../database/db');
+const { getMembers, saveMembers, deleteMemberData, getDkp, saveDkp, getLeiloes } = require('../database/db');
 
 function calculateActiveLockedDkp(userId) {
   try {
@@ -357,6 +357,63 @@ function resolveMembersBatch(inputString, guildMembers = null) {
   return { resolved, unresolved };
 }
 
+async function removeMemberAndStripRoles({ userId, guild }) {
+  const existingMember = getMember(userId);
+  const { hadMemberRecord, hadDkpRecord } = await deleteMemberData(userId);
+
+  let foundInGuild = false;
+  const removedRoles = [];
+  const failedOrHigherRoles = [];
+
+  if (guild) {
+    const guildMember = await guild.members.fetch(userId).catch(() => null);
+    if (guildMember) {
+      foundInGuild = true;
+      const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+      const botHighestPos = botMember ? botMember.roles.highest.position : 0;
+
+      const allNonEveryone = guildMember.roles.cache.filter(r => r.id !== guild.id);
+      const removableRoles = [];
+
+      for (const [, role] of allNonEveryone) {
+        if (!role.managed && (!botMember || role.position < botHighestPos)) {
+          removableRoles.push(role);
+        } else {
+          failedOrHigherRoles.push(role.name);
+        }
+      }
+
+      if (removableRoles.length > 0) {
+        try {
+          await guildMember.roles.remove(removableRoles, 'Membro removido do cadastro da guilda pela Staff');
+          for (const r of removableRoles) removedRoles.push(r.name);
+        } catch {
+          // Fallback: tenta remover um por um para garantir que todos os possíveis sejam removidos
+          for (const r of removableRoles) {
+            try {
+              await guildMember.roles.remove(r, 'Membro removido do cadastro da guilda pela Staff');
+              removedRoles.push(r.name);
+            } catch {
+              failedOrHigherRoles.push(r.name);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    userId,
+    nick: existingMember?.nick || null,
+    userTag: existingMember?.userTag || null,
+    hadMemberRecord,
+    hadDkpRecord,
+    foundInGuild,
+    removedRoles,
+    failedOrHigherRoles
+  };
+}
+
 module.exports = {
   getMember,
   getMemberDkp,
@@ -370,5 +427,6 @@ module.exports = {
   deductLockedDkp,
   getCpRanking,
   findMemberByNickOrId,
-  resolveMembersBatch
+  resolveMembersBatch,
+  removeMemberAndStripRoles
 };

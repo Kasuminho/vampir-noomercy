@@ -705,6 +705,39 @@ function saveLeiloes(data) {
   });
 }
 
+async function deleteMemberData(userId) {
+  let hadMemberRecord = false;
+  let hadDkpRecord = false;
+
+  if (memoryCache.members && memoryCache.members[userId]) {
+    hadMemberRecord = true;
+    delete memoryCache.members[userId];
+    saveJsonBackup('members.json', memoryCache.members);
+  }
+
+  if (memoryCache.dkp && memoryCache.dkp.balances && memoryCache.dkp.balances[userId]) {
+    hadDkpRecord = true;
+    delete memoryCache.dkp.balances[userId];
+    saveJsonBackup('dkp.json', memoryCache.dkp);
+  }
+
+  try {
+    const resMem = await pool.query('DELETE FROM members WHERE user_id = $1;', [userId]);
+    if (resMem.rowCount > 0) hadMemberRecord = true;
+  } catch (err) {
+    console.error(`Erro ao deletar membro ${userId} do Postgres:`, err.message);
+  }
+
+  try {
+    const resDkp = await pool.query('DELETE FROM dkp_balances WHERE user_id = $1;', [userId]);
+    if (resDkp.rowCount > 0) hadDkpRecord = true;
+  } catch (err) {
+    console.error(`Erro ao deletar saldo DKP de ${userId} do Postgres:`, err.message);
+  }
+
+  return { hadMemberRecord, hadDkpRecord };
+}
+
 // ==========================================
 // 5. EXPORTAÇÕES
 // ==========================================
@@ -718,6 +751,7 @@ module.exports = {
 
   getMembers,
   saveMembers,
+  deleteMemberData,
 
   getDkp,
   saveDkp,
