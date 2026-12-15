@@ -169,34 +169,40 @@ async function startCpUpdateTicket(interaction) {
   });
 }
 
-async function startDisputeTicket(interaction, eventKey) {
+async function startDisputeTicket(interaction, eventKey, opts = {}) {
   const { channel, user, member, guild } = interaction;
+  const isManual = !!opts.isManual;
   const config = getConfig();
   const eventConfig = config.events[eventKey] || { name: 'Evento', baseDkp: 30 };
 
   for (const [tId, t] of activeTickets.entries()) {
     if (t.userId === user.id && t.type === 'dispute') {
       return interaction.reply({
-        content: `⚠️ Você já tem um ticket de contestação aberto em <#${tId}>! Termine ele ou espere expirar.`,
+        content: `⚠️ Você já tem um ticket aberto em <#${tId}>! Termine ele ou espere expirar.`,
         flags: MessageFlags.Ephemeral
       });
     }
   }
 
+  const threadPrefix = isManual ? '📸-presenca' : '🔍-revisao';
+  const threadReason = isManual
+    ? `Ticket de presença manual para ${user.tag}`
+    : `Ticket de contestação de presença para ${user.tag}`;
+
   let thread;
   try {
     thread = await channel.threads.create({
-      name: `🔍-revisao-${user.username.slice(0, 15)}`,
+      name: `${threadPrefix}-${user.username.slice(0, 15)}`,
       autoArchiveDuration: 60,
       type: ChannelType.PrivateThread,
-      reason: `Ticket de contestação de presença para ${user.tag}`
+      reason: threadReason
     });
   } catch (err) {
     thread = await channel.threads.create({
-      name: `🔍-revisao-${user.username.slice(0, 15)}`,
+      name: `${threadPrefix}-${user.username.slice(0, 15)}`,
       autoArchiveDuration: 60,
       type: ChannelType.PublicThread,
-      reason: `Ticket de contestação de presença para ${user.tag}`
+      reason: threadReason
     });
   }
 
@@ -208,7 +214,7 @@ async function startDisputeTicket(interaction, eventKey) {
     if (activeTickets.has(thread.id)) {
       activeTickets.delete(thread.id);
       await thread.send({
-        content: `⏰ **TEMPO ESGOTADO! / TIME'S UP!**\n<@${user.id}> passaram os 10 minutos de revisão! Ticket cancelado. Se vira e abre outro se ainda quiser chorar pela presença! 🦇`
+        content: `⏰ **TEMPO ESGOTADO! / TIME'S UP!**\n<@${user.id}> passaram os 10 minutos! Ticket cancelado. Abra outro se ainda precisar enviar o print! 🦇`
       }).catch(() => {});
       setTimeout(() => thread.delete().catch(() => {}), 5000);
     }
@@ -223,28 +229,33 @@ async function startDisputeTicket(interaction, eventKey) {
     data: {
       eventKey,
       eventName: eventConfig.name,
-      baseDkp: eventConfig.baseDkp
+      baseDkp: eventConfig.baseDkp,
+      isManual
     },
     timer,
     expiresAt
   });
 
   const introEmbed = new EmbedBuilder()
-    .setTitle(`🦇 REVISÃO DE PRESENÇA • ${eventConfig.name.toUpperCase()}`)
-    .setColor('#E74C3C')
+    .setTitle(isManual ? `📸 PRESENÇA MANUAL • ${eventConfig.name.toUpperCase()}` : `🦇 REVISÃO DE PRESENÇA • ${eventConfig.name.toUpperCase()}`)
+    .setColor(isManual ? '#3498DB' : '#E74C3C')
     .setDescription(
-      `Ora ora, parece que a Staff te esqueceu em **${eventConfig.name}** (${eventConfig.baseDkp} DKP Base)!\n\n` +
-      `⏱️ **Você tem 10 minutos para mandar as provas!**\n\n` +
+      (isManual
+        ? `Você está registrando sua presença em **${eventConfig.name}** (${eventConfig.baseDkp} DKP Base)!\n\n`
+        : `Ora ora, parece que a Staff te esqueceu em **${eventConfig.name}** (${eventConfig.baseDkp} DKP Base)!\n\n`) +
+      `⏱️ **Você tem 10 minutos para mandar o print!**\n\n` +
       `📸 **Passo 1:**\n` +
       `Anexe e envie a **FOTO / PRINT** comprovando que você estava lá no boss!\n` +
       `*(Basta enviar a foto do celular ou print direto aqui no chat)*`
     )
-    .setFooter({ text: 'Sem print com dano ou presença = sem DKP!' });
+    .setFooter({ text: 'Sem print legível comprovando presença = sem DKP!' });
 
   await thread.send({ embeds: [introEmbed] });
 
   return interaction.reply({
-    content: `🦇 Seu ticket de revisão foi aberto em <#${thread.id}>! Anexe a foto lá.`,
+    content: isManual
+      ? `📸 Seu ticket de presença foi aberto em <#${thread.id}>! Anexe o print lá.`
+      : `🦇 Seu ticket de revisão foi aberto em <#${thread.id}>! Anexe a foto lá.`,
     flags: MessageFlags.Ephemeral
   });
 }
@@ -603,13 +614,15 @@ async function handleTicketButton(interaction) {
     const targetUserId = ticket.userId;
     const targetUserTag = ticket.userTag || user.tag || user.username;
 
+    const isManual = !!ticket.data.isManual;
     const dispute = submitPresenceDispute({
       userId: targetUserId,
       userTag: targetUserTag,
       eventKey: ticket.data.eventKey,
       eventName: ticket.data.eventName,
       printUrl: ticket.data.printUrl,
-      note: ticket.data.note
+      note: ticket.data.note,
+      isManual
     });
 
     const auditPresId = channels['auditoria-presencas'];
@@ -629,8 +642,8 @@ async function handleTicketButton(interaction) {
         }
 
         const embed = new EmbedBuilder()
-          .setTitle('🔍 REVISÃO DE PRESENÇA SOLICITADA')
-          .setColor('#E74C3C')
+          .setTitle(isManual ? '📸 PRESENÇA MANUAL ENVIADA' : '🔍 REVISÃO DE PRESENÇA SOLICITADA')
+          .setColor(isManual ? '#3498DB' : '#E74C3C')
           .addFields(
             { name: 'Jogador', value: `<@${targetUserId}> \`(${targetUserTag})\``, inline: true },
             { name: 'Boss / Evento', value: `\`${dispute.eventName}\` *(Base: ${dispute.baseDkp} DKP)*`, inline: true },
@@ -641,11 +654,12 @@ async function handleTicketButton(interaction) {
           .setTimestamp();
 
         const row = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId(`btn_aprovar_disp_${dispute.disputeId}`).setLabel('Validar Presença').setStyle(ButtonStyle.Success).setEmoji('✅'),
+          new ButtonBuilder().setCustomId(`btn_aprovar_disp_${dispute.disputeId}`).setLabel('Aprovar Presença').setStyle(ButtonStyle.Success).setEmoji('✅'),
           new ButtonBuilder().setCustomId(`btn_rejeitar_disp_${dispute.disputeId}`).setLabel('Rejeitar').setStyle(ButtonStyle.Danger).setEmoji('❌')
         );
 
-        const sentMsg = await ch.send({ embeds: [embed], files, components: [row] });
+        const pingContent = isManual ? '<@273600843251712020> 📸 **Nova presença manual aguardando aprovação!**' : undefined;
+        const sentMsg = await ch.send({ content: pingContent, embeds: [embed], files, components: [row] });
         if (sentMsg && sentMsg.attachments && sentMsg.attachments.size > 0) {
           const permUrl = sentMsg.attachments.first().url;
           const p = getPresencas();
@@ -658,7 +672,9 @@ async function handleTicketButton(interaction) {
     }
 
     await channel.send({
-      content: `🎉 **CHORO ENVIADO COM SUCESSO! / DISPUTE SENT!**\nSua contestação de **${ticket.data.eventName}** tá na mesa da Staff em <#${auditPresId}>. Fechando em 5 segundos! 🦇`
+      content: isManual
+        ? `🎉 **PRESENÇA ENVIADA COM SUCESSO! / ATTENDANCE SUBMITTED!**\nSua presença em **${ticket.data.eventName}** foi enviada para aprovação em <#${auditPresId}>. Fechando em 5 segundos! 🦇`
+        : `🎉 **CHORO ENVIADO COM SUCESSO! / DISPUTE SENT!**\nSua contestação de **${ticket.data.eventName}** tá na mesa da Staff em <#${auditPresId}>. Fechando em 5 segundos! 🦇`
     }).catch(() => {});
 
     setTimeout(() => channel.delete().catch(() => {}), 5000);

@@ -279,7 +279,7 @@ function recordEventAttendance({ eventKey, eventName, customBaseDkp = null, memb
   return record;
 }
 
-function submitPresenceDispute({ userId, userTag, eventKey, eventName, printUrl, note = '' }) {
+function submitPresenceDispute({ userId, userTag, eventKey, eventName, printUrl, note = '', isManual = false }) {
   const config = getConfig();
   const eventConfig = config.events[eventKey] || { name: eventName || 'Evento', baseDkp: 30 };
   const presencas = getPresencas();
@@ -294,6 +294,7 @@ function submitPresenceDispute({ userId, userTag, eventKey, eventName, printUrl,
     baseDkp: eventConfig.baseDkp,
     printUrl,
     note,
+    isManual: !!isManual,
     status: 'pending',
     createdAt: new Date().toISOString()
   };
@@ -340,7 +341,8 @@ function approvePresenceDispute(disputeId, approvedBy) {
     const comboSuffix = geenaComboBonus > 0
       ? ` + Combo ${comboEval.countToday >= 3 ? '3/3' : '2/3'} (+${geenaComboBonus} DKP)`
       : '';
-    const credit = addDkp(dispute.userId, totalAwardedDkp, `Contestação Aprovada${comboSuffix}: ${dispute.eventName}`, {
+    const actionLabel = dispute.isManual ? 'Presença Manual Aprovada' : 'Contestação Aprovada';
+    const credit = addDkp(dispute.userId, totalAwardedDkp, `${actionLabel}${comboSuffix}: ${dispute.eventName}`, {
       isEvent: true,
       eventName: dispute.eventName,
       eventKey: dispute.eventKey,

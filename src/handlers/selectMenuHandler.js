@@ -48,10 +48,11 @@ async function handleSelectMenu(interaction) {
     return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   }
 
-  // 3. Seleção de Evento para Iniciar Ticket de Contestação
-  if (customId === 'select_contestar_evento') {
+  // 3. Seleção de Evento para Iniciar Ticket de Contestação ou Presença Manual
+  if (customId === 'select_contestar_evento' || customId === 'select_presenca_manual_evento') {
     const eventKey = values[0];
-    return await startDisputeTicket(interaction, eventKey);
+    const isManual = customId === 'select_presenca_manual_evento';
+    return await startDisputeTicket(interaction, eventKey, { isManual });
   }
 
   // 2. Rank por Classe Selecionada (Ordenado por CP sem exibir valores)
@@ -132,10 +133,11 @@ async function handleSelectMenu(interaction) {
     return interaction.showModal(modal);
   }
 
-  // 3. Seleção de Evento para Iniciar Ticket de Contestação
-  if (customId === 'select_contestar_evento') {
+  // 3. Seleção de Evento para Iniciar Ticket de Contestação ou Presença Manual
+  if (customId === 'select_contestar_evento' || customId === 'select_presenca_manual_evento') {
     const eventKey = values[0];
-    return await startDisputeTicket(interaction, eventKey);
+    const isManual = customId === 'select_presenca_manual_evento';
+    return await startDisputeTicket(interaction, eventKey, { isManual });
   }
 }
 

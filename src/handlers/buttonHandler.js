@@ -176,24 +176,27 @@ async function handleButtonClick(interaction) {
     return interaction.showModal(modal);
   }
 
-  // 7. Botão Abrir Seleção de Evento para Contestação
-  if (customId === 'btn_abrir_contestacao') {
+  // 7. Botão Abrir Seleção de Evento para Contestação ou Presença Manual
+  if (customId === 'btn_abrir_contestacao' || customId === 'btn_abrir_presenca_manual') {
+    const isManual = customId === 'btn_abrir_presenca_manual';
     const config = getConfig();
     const eventOptions = Object.values(config.events || {}).map(e => ({
       label: `${e.name} (${e.baseDkp} DKP Base)`,
       value: e.key,
-      description: `Reivindicar presença para ${e.name}`
+      description: isManual ? `Registrar presença em ${e.name}` : `Reivindicar presença para ${e.name}`
     }));
 
     const select = new StringSelectMenuBuilder()
-      .setCustomId('select_contestar_evento')
+      .setCustomId(isManual ? 'select_presenca_manual_evento' : 'select_contestar_evento')
       .setPlaceholder('Selecione o Boss ou Evento que você participou...')
       .addOptions(eventOptions.slice(0, 25));
 
     const row = new ActionRowBuilder().addComponents(select);
 
     return interaction.reply({
-      content: '🎯 **Selecione abaixo o evento/boss que você participou e a Staff esqueceu de computar sua presença:**',
+      content: isManual
+        ? '📸 **Selecione abaixo o Boss ou Evento para enviar seu print de presença:**'
+        : '🎯 **Selecione abaixo o evento/boss que você participou e a Staff esqueceu de computar sua presença:**',
       components: [row],
       flags: MessageFlags.Ephemeral
     });

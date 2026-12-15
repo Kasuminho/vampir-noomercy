@@ -9,6 +9,8 @@ const {
   createAbsencePanelButtons,
   createDisputePanelEmbed,
   createDisputePanelButtons,
+  createManualPresencePanelEmbed,
+  createManualPresencePanelButtons,
   createStaffPanelEmbed,
   createStaffPanelButtons
 } = require('./ui/panels');
@@ -67,6 +69,18 @@ client.once('clientReady', async () => {
           components: createDisputePanelButtons()
         });
         console.log('[OK] Painel de Contestação de Presença postado!');
+      }
+    }
+
+    // 4.1 Painel Presença Manual
+    if (channels['presenca-manual']) {
+      const ch = await client.channels.fetch(channels['presenca-manual']);
+      if (ch) {
+        await ch.send({
+          embeds: [createManualPresencePanelEmbed()],
+          components: createManualPresencePanelButtons()
+        });
+        console.log('[OK] Painel de Presença Manual postado!');
       }
     }
 

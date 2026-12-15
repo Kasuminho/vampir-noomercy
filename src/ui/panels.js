@@ -142,6 +142,36 @@ function createDisputePanelButtons() {
   ];
 }
 
+// 4.1 Painel de Presença Manual (Auto-Registro pelo Membro)
+function createManualPresencePanelEmbed() {
+  return new EmbedBuilder()
+    .setTitle('📸 REGISTRO DE PRESENÇA MANUAL / MANUAL ATTENDANCE')
+    .setColor('#3498DB')
+    .setDescription(
+      'Participou de um Boss ou Evento? Registre sua presença aqui enviando o print para a Staff aprovar!\n' +
+      '*Participated in a Boss or Event? Submit your screenshot here for Staff approval!*\n\n' +
+      '📋 **Como Funciona / How It Works:**\n' +
+      '1. Clique no botão abaixo (**Registrar Presença**).\n' +
+      '2. Selecione o **Boss / Evento** que você participou.\n' +
+      '3. O bot abrirá um **Ticket Privado de 10 Minutos** — envie o **print** comprovando sua presença!\n' +
+      '4. A Staff recebe na hora para **Aprovar ou Rejeitar**, e seu DKP (+ Combo Geena) cai automático!\n\n' +
+      '*1. Click below, pick the Boss/Event, upload your screenshot in the private thread, and wait for Staff approval!*'
+    )
+    .setFooter({ text: 'Sem print legível comprovando presença = sem DKP!' })
+    .setTimestamp();
+}
+
+function createManualPresencePanelButtons() {
+  return [
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('btn_abrir_presenca_manual')
+        .setLabel('📸 Registrar Presença / Submit Attendance')
+        .setStyle(ButtonStyle.Primary)
+    )
+  ];
+}
+
 // 5. Painel da Staff (Bilingual PT/EN)
 function createStaffPanelEmbed() {
   return new EmbedBuilder()
@@ -234,6 +264,8 @@ module.exports = {
   createAbsencePanelButtons,
   createDisputePanelEmbed,
   createDisputePanelButtons,
+  createManualPresencePanelEmbed,
+  createManualPresencePanelButtons,
   createStaffPanelEmbed,
   createStaffPanelButtons,
   createRegistrationPanelEmbed,
