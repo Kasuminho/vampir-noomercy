@@ -203,8 +203,8 @@ async function updateAuctionDisplay(client, auction) {
       // Se recebeu lance (currentBid > 0), troca a tag do fórum: remove "Sem Lance", adiciona "Com Lance"
       if (auction.currentBid > 0) {
         const parentForum = targetChannel.parent || (targetChannel.parentId ? await client.channels.fetch(targetChannel.parentId).catch(() => null) : null);
-        const comLanceTagId = parentForum?.availableTags?.find(t => t.name.includes('Com Lance'))?.id || '1572030359955050608';
-        const semLanceTagId = parentForum?.availableTags?.find(t => t.name.includes('Sem Lance'))?.id || '1572030359955050609';
+        const comLanceTagId = parentForum?.availableTags?.find(t => t.name.includes('Com Lance'))?.id;
+        const semLanceTagId = parentForum?.availableTags?.find(t => t.name.includes('Sem Lance'))?.id;
 
         let curTags = (targetChannel.appliedTags || []).slice();
         let changed = false;
@@ -271,9 +271,9 @@ async function closeAuctionThread(client, finished) {
 
       // 3. Atualiza tags do fórum: remove "Ativo", remove "Sem Lance", adiciona "Encerrado", preserva classe
       const parentForum = targetChannel.parent || (targetChannel.parentId ? await client.channels.fetch(targetChannel.parentId).catch(() => null) : null);
-      const closedTagId = parentForum?.availableTags?.find(t => t.name.includes('Encerrado'))?.id || '1572020984838365236';
-      const activeTagId = parentForum?.availableTags?.find(t => t.name.includes('Ativo'))?.id || '1572020984838365235';
-      const semLanceTagId = parentForum?.availableTags?.find(t => t.name.includes('Sem Lance'))?.id || '1572030359955050609';
+      const closedTagId = parentForum?.availableTags?.find(t => t.name.includes('Encerrado'))?.id;
+      const activeTagId = parentForum?.availableTags?.find(t => t.name.includes('Ativo'))?.id;
+      const semLanceTagId = parentForum?.availableTags?.find(t => t.name.includes('Sem Lance'))?.id;
 
       let newTags = (targetChannel.appliedTags || []).filter(tId => tId !== activeTagId && tId !== semLanceTagId);
       if (closedTagId && !newTags.includes(closedTagId)) {

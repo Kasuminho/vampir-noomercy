@@ -10,11 +10,11 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]
 });
 
-const REGISTRO_CHANNEL_ID = '1561700298362462238';
+const REGISTRO_CHANNEL_ID = '1563167602598088805';
 
-client.on('ready', async () => {
+client.once('clientReady', async () => {
   try {
-    const guild = await client.guilds.fetch('1561462359124480042');
+    const guild = await client.guilds.fetch('1562156202396487682');
     const ch = await guild.channels.fetch(REGISTRO_CHANNEL_ID).catch(() => null);
 
     if (!ch) {

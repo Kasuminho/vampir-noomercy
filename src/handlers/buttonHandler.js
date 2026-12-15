@@ -301,8 +301,8 @@ async function handleButtonClick(interaction) {
       });
     }).catch(() => {});
 
-    // Atribui o cargo da classe do jogador no Discord automaticamente e notifica por DM
-    const { classRoles } = require('../config/channels');
+    // Atribui o cargo da classe do jogador + Tripulante no Discord automaticamente e notifica por DM
+    const { classRoles, roles: guildRoles } = require('../config/channels');
     guild.members.fetch(targetUserId)
       .then(async m => {
         if (classRoles && result.member.classe) {
@@ -321,13 +321,21 @@ async function handleButtonClick(interaction) {
           }
         }
 
+        // Adiciona cargo 🏴‍☠️ TRIPULANTE e remove 🦜 VISITANTE se houver
+        if (guildRoles?.member && !m.roles.cache.has(guildRoles.member)) {
+          await m.roles.add(guildRoles.member).catch(() => {});
+        }
+        if (guildRoles?.visitor && m.roles.cache.has(guildRoles.visitor)) {
+          await m.roles.remove(guildRoles.visitor).catch(() => {});
+        }
+
         // Mensagem na DM diferenciada: Alistamento vs Atualização Semanal
         if (result.isNewRegistration) {
           await m.send(
-            `🦇 **BEM-VINDO À NOOMERCY!** ⚔️\n\n` +
+            `🦇 **BEM-VINDO À KONTRABANDZ!** ⚔️\n\n` +
             `Seu alistamento com o personagem **${result.member.nick}** na classe **${result.member.classe}** (${(result.member.cp || 0).toLocaleString('pt-BR')} CP) foi **APROVADO** pela Staff!\n` +
-            `🛡️ Você recebeu seu cargo **${result.member.classe}** e os canais de membros da guilda foram liberados para você!\n\n` +
-            `*Fique atento aos avisos em <#${channels['anuncios'] || 'anúncios'}> e bom jogo!*`
+            `🛡️ Você recebeu os cargos **Tripulante** e **${result.member.classe}**, e os canais da guilda foram liberados para você!\n\n` +
+            `*Fique atento aos avisos em <#${channels['anuncios'] || '1563200504278950060'}> e bom jogo!*`
           ).catch(() => {});
         } else if (result.classChanged) {
           await m.send(

@@ -655,8 +655,8 @@ async function handleSlashCommand(interaction) {
     config.cutoffs.unshift(newCutoff);
     saveConfig(config);
 
-    // Publica Anúncio Oficial no canal 1566503321416507573
-    const announcementChannelId = config.announcementChannelId || '1566503321416507573';
+    // Publica Anúncio Oficial no canal de avisos
+    const announcementChannelId = config.announcementChannelId || '1563200504278950060';
     let announcementSent = false;
     try {
       const annChannel = await interaction.client.channels.fetch(announcementChannelId).catch(() => null);

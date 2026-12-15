@@ -42,7 +42,7 @@ function startWebServer(client) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({
         online: client.isReady(),
-        guildName: guild ? guild.name : 'Vampir NooMercy',
+        guildName: guild ? guild.name : 'Kontrabandz - VAMPIR',
         channel: '#leilao-drops',
         activeAuctionsCount: Object.keys((getLeiloes() || {}).active || {}).length
       }));
@@ -53,7 +53,7 @@ function startWebServer(client) {
       const active = await syncActiveAuctions();
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({
-        guildId: process.env.GUILD_ID || '1561462359124480042',
+        guildId: process.env.GUILD_ID || '1562156202396487682',
         active: Object.values(active || {})
       }));
     }
@@ -64,7 +64,7 @@ function startWebServer(client) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({
         success: true,
-        guildId: process.env.GUILD_ID || '1561462359124480042',
+        guildId: process.env.GUILD_ID || '1562156202396487682',
         deliveries
       }));
     }

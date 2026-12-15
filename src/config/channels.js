@@ -14,20 +14,22 @@ if (fs.existsSync(CHANNELS_FILE)) {
 }
 
 module.exports = {
-  guildId: process.env.GUILD_ID,
+  guildId: process.env.GUILD_ID || '1562156202396487682',
   clientId: process.env.CLIENT_ID,
   roles: {
-    staff: '1561469578800930926',
-    admGuerra: '1563571540262391968',
-    lider: '1567311660966744264'
+    staff: '1563195994210959400',      // ⚔️ OFICIAL
+    admGuerra: '1563195994210959400',  // ⚔️ OFICIAL
+    lider: '1563192361889046558',      // 👑 CAPITÃO
+    member: '1563197031734837258',     // 🏴‍☠️ TRIPULANTE
+    visitor: '1563197190799761429'     // 🦜 VISITANTE
   },
   classRoles: {
-    'Akasha': '1569543441791320174',
-    'Bloodstained': '1569543830188064868',
-    'Grim Reaper': '1569543916188082206',
-    'Carnage': '1569543684456714240',
-    'Viper': '1569543570837344296',
-    'Vyper': '1569543570837344296'
+    'Akasha': '1563199585696882880',
+    'Bloodstained': '1563199284734861373',
+    'Grim Reaper': '1563199935669739671',
+    'Carnage': '1563199065406177320',
+    'Viper': '1563199437306724422',
+    'Vyper': '1563199437306724422'
   },
   channels: channelsConfig.channels || {}
 };
