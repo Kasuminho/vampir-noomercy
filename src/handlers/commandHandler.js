@@ -24,20 +24,7 @@ const {
   buildMemberDetailEmbed,
   buildStaffPanelComponents
 } = require('../services/staffMemberService');
-const {
-  createMemberPanelEmbed,
-  createMemberPanelButtons,
-  createCpUpdatePanelEmbed,
-  createCpUpdatePanelButtons,
-  createAbsencePanelEmbed,
-  createAbsencePanelButtons,
-  createDisputePanelEmbed,
-  createDisputePanelButtons,
-  createManualPresencePanelEmbed,
-  createManualPresencePanelButtons,
-  createStaffPanelEmbed,
-  createStaffPanelButtons
-} = require('../ui/panels');
+const { publishAllPanels } = require('../services/panelPublisher');
 
 async function handleSlashCommand(interaction) {
   const { commandName, options, user, guild } = interaction;
@@ -741,79 +728,10 @@ async function handleSlashCommand(interaction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     try {
-      // 1. Painel de Membros
-      const memChId = channels['painel-membros'];
-      if (memChId) {
-        const ch = await interaction.client.channels.fetch(memChId).catch(() => null);
-        if (ch) {
-          await ch.send({
-            embeds: [createMemberPanelEmbed()],
-            components: createMemberPanelButtons()
-          });
-        }
-      }
-
-      // 2. Painel Atualização CP
-      const cpChId = channels['atualizacao-cp'];
-      if (cpChId) {
-        const ch = await interaction.client.channels.fetch(cpChId).catch(() => null);
-        if (ch) {
-          await ch.send({
-            embeds: [createCpUpdatePanelEmbed()],
-            components: createCpUpdatePanelButtons()
-          });
-        }
-      }
-
-      // 3. Painel Ausências
-      const ausChId = channels['justificar-ausencia'];
-      if (ausChId) {
-        const ch = await interaction.client.channels.fetch(ausChId).catch(() => null);
-        if (ch) {
-          await ch.send({
-            embeds: [createAbsencePanelEmbed()],
-            components: createAbsencePanelButtons()
-          });
-        }
-      }
-
-      // 4. Painel Contestação Presença
-      const dispChId = channels['contestacao-presenca'];
-      if (dispChId) {
-        const ch = await interaction.client.channels.fetch(dispChId).catch(() => null);
-        if (ch) {
-          await ch.send({
-            embeds: [createDisputePanelEmbed()],
-            components: createDisputePanelButtons()
-          });
-        }
-      }
-
-      // 4.1 Painel Presença Manual
-      const manChId = channels['presenca-manual'];
-      if (manChId) {
-        const ch = await interaction.client.channels.fetch(manChId).catch(() => null);
-        if (ch) {
-          await ch.send({
-            embeds: [createManualPresencePanelEmbed()],
-            components: createManualPresencePanelButtons()
-          });
-        }
-      }
-
-      // 5. Painel Staff
-      const staffChId = channels['comando-staff'];
-      if (staffChId) {
-        const ch = await interaction.client.channels.fetch(staffChId).catch(() => null);
-        if (ch) {
-          await ch.send({
-            embeds: [createStaffPanelEmbed()],
-            components: createStaffPanelButtons()
-          });
-        }
-      }
-
-      return interaction.editReply({ content: '✅ Todos os painéis fixos foram postados com sucesso nos respectivos canais!' });
+      const { published, failed } = await publishAllPanels(interaction.client);
+      const summary = `✅ **${published.length} painéis fixos** postados com sucesso!`;
+      const warn = failed.length > 0 ? `\n⚠️ Falhas: ${failed.map(f => `${f.channelKey} (${f.reason})`).join(', ')}` : '';
+      return interaction.editReply({ content: summary + warn });
     } catch (e) {
       console.error(e);
       return interaction.editReply({ content: `❌ Erro ao postar painéis: ${e.message}` });
