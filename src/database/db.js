@@ -37,6 +37,8 @@ const memoryCache = {
 };
 
 let isInitialized = false;
+const persistedHistoryIds = new Set();
+let dkpWriteQueue = Promise.resolve();
 
 // Helpers de backup em JSON local
 function readJson(filename, defaultValue = {}) {
@@ -139,15 +141,19 @@ async function initDatabase() {
     }
 
     const historyRes = await pool.query('SELECT * FROM dkp_history ORDER BY created_at DESC LIMIT 500;');
-    const dkpHistory = historyRes.rows.map(r => ({
-      id: r.id,
-      userId: r.user_id,
-      amount: r.amount,
-      newBalance: r.new_balance,
-      reason: r.reason,
-      meta: r.meta,
-      date: r.created_at ? r.created_at.toISOString() : null
-    }));
+    persistedHistoryIds.clear();
+    const dkpHistory = historyRes.rows.map(r => {
+      persistedHistoryIds.add(r.id);
+      return {
+        id: r.id,
+        userId: r.user_id,
+        amount: r.amount,
+        newBalance: r.new_balance,
+        reason: r.reason,
+        meta: r.meta,
+        date: r.created_at ? r.created_at.toISOString() : null
+      };
+    });
 
     memoryCache.dkp = {
       balances: balancesMap,
@@ -341,63 +347,78 @@ function getDkp() {
   return memoryCache.dkp;
 }
 
+async function flushDkpToPostgres(data) {
+  // 1. Balances
+  for (const [userId, b] of Object.entries(data.balances || {})) {
+    try {
+      await pool.query(
+        `INSERT INTO dkp_balances (
+           user_id, total_dkp, locked_dkp, events_attended, last_event, last_date, updated_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, NOW())
+         ON CONFLICT (user_id) DO UPDATE SET
+           total_dkp = EXCLUDED.total_dkp,
+           locked_dkp = EXCLUDED.locked_dkp,
+           events_attended = EXCLUDED.events_attended,
+           last_event = EXCLUDED.last_event,
+           last_date = EXCLUDED.last_date,
+           updated_at = NOW();`,
+        [
+          userId,
+          b.totalDkp || 0,
+          b.lockedDkp || 0,
+          b.eventsAttended || 0,
+          b.lastEvent || null,
+          b.lastDate ? new Date(b.lastDate) : null
+        ]
+      );
+    } catch (err) {
+      console.error(`Erro ao salvar saldo DKP de ${userId} no Postgres:`, err.message);
+    }
+  }
+
+  // 2. Todas as entradas de histórico ainda não persistidas (evita perder lotes/virada mensal)
+  const pendingHistory = (data.history || [])
+    .filter(h => h && h.id && !persistedHistoryIds.has(h.id))
+    .reverse();
+
+  for (const entry of pendingHistory) {
+    try {
+      await pool.query(
+        `INSERT INTO dkp_history (id, user_id, amount, new_balance, reason, meta, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (id) DO NOTHING;`,
+        [
+          entry.id,
+          entry.userId,
+          entry.amount,
+          entry.newBalance,
+          entry.reason || null,
+          JSON.stringify(entry.meta || {}),
+          entry.date ? new Date(entry.date) : new Date()
+        ]
+      );
+      persistedHistoryIds.add(entry.id);
+    } catch (err) {
+      console.error(`Erro ao salvar histórico DKP (${entry.id}) no Postgres:`, err.message);
+    }
+  }
+
+  // Evita crescimento infinito do Set em processos longos
+  if (persistedHistoryIds.size > 2000) {
+    const recentIds = new Set((data.history || []).map(h => h && h.id).filter(Boolean));
+    persistedHistoryIds.clear();
+    for (const id of recentIds) persistedHistoryIds.add(id);
+  }
+}
+
 function saveDkp(data) {
   memoryCache.dkp = data;
   saveJsonBackup('dkp.json', data);
 
-  setImmediate(async () => {
-    // 1. Balances
-    for (const [userId, b] of Object.entries(data.balances || {})) {
-      try {
-        await pool.query(
-          `INSERT INTO dkp_balances (
-             user_id, total_dkp, locked_dkp, events_attended, last_event, last_date, updated_at
-           ) VALUES ($1, $2, $3, $4, $5, $6, NOW())
-           ON CONFLICT (user_id) DO UPDATE SET
-             total_dkp = EXCLUDED.total_dkp,
-             locked_dkp = EXCLUDED.locked_dkp,
-             events_attended = EXCLUDED.events_attended,
-             last_event = EXCLUDED.last_event,
-             last_date = EXCLUDED.last_date,
-             updated_at = NOW();`,
-          [
-            userId,
-            b.totalDkp || 0,
-            b.lockedDkp || 0,
-            b.eventsAttended || 0,
-            b.lastEvent || null,
-            b.lastDate ? new Date(b.lastDate) : null
-          ]
-        );
-      } catch (err) {
-        console.error(`Erro ao salvar saldo DKP de ${userId} no Postgres:`, err.message);
-      }
-    }
-
-    // 2. Histórico mais recente
-    if (data.history && data.history.length > 0) {
-      const latest = data.history[0];
-      if (latest && latest.id) {
-        try {
-          await pool.query(
-            `INSERT INTO dkp_history (id, user_id, amount, new_balance, reason, meta, created_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
-             ON CONFLICT (id) DO NOTHING;`,
-            [
-              latest.id,
-              latest.userId,
-              latest.amount,
-              latest.newBalance,
-              latest.reason || null,
-              JSON.stringify(latest.meta || {}),
-              latest.date ? new Date(latest.date) : new Date()
-            ]
-          );
-        } catch (err) {
-          console.error(`Erro ao salvar histórico DKP no Postgres:`, err.message);
-        }
-      }
-    }
+  setImmediate(() => {
+    dkpWriteQueue = dkpWriteQueue
+      .then(() => flushDkpToPostgres(data))
+      .catch(err => console.error('Erro na fila de persistência DKP:', err.message));
   });
 }
 
@@ -755,6 +776,7 @@ module.exports = {
 
   getDkp,
   saveDkp,
+  flushDkpToPostgres,
 
   getPresencas,
   savePresencas,
