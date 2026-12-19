@@ -97,15 +97,25 @@ function startWebServer(client) {
 
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
-    // 1. ROTA PRINCIPAL: SERVIR O PAINEL HTML
-    if (url.pathname === '/' || url.pathname === '/index.html') {
-      const htmlPath = path.join(PUBLIC_DIR, 'index.html');
-      if (fs.existsSync(htmlPath)) {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        return res.end(fs.readFileSync(htmlPath));
-      } else {
-        res.writeHead(404, { 'Content-Type': 'text/plain' });
-        return res.end('Painel Web não encontrado.');
+    // 1. ARQUIVOS ESTÁTICOS (HTML, CSS, JS)
+    if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {
+      const reqPath = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
+      const resolvedPublic = path.resolve(PUBLIC_DIR);
+      const filePath = path.resolve(resolvedPublic, reqPath);
+
+      if (filePath.startsWith(resolvedPublic + path.sep) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+        const ext = path.extname(filePath).toLowerCase();
+        const mimeTypes = {
+          '.html': 'text/html; charset=utf-8',
+          '.css': 'text/css; charset=utf-8',
+          '.js': 'application/javascript; charset=utf-8',
+          '.json': 'application/json; charset=utf-8',
+          '.png': 'image/png',
+          '.jpg': 'image/jpeg',
+          '.svg': 'image/svg+xml'
+        };
+        res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+        return res.end(fs.readFileSync(filePath));
       }
     }
 
