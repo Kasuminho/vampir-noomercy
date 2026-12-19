@@ -132,13 +132,6 @@ async function handleSelectMenu(interaction) {
 
     return interaction.showModal(modal);
   }
-
-  // 3. Seleção de Evento para Iniciar Ticket de Contestação ou Presença Manual
-  if (customId === 'select_contestar_evento' || customId === 'select_presenca_manual_evento') {
-    const eventKey = values[0];
-    const isManual = customId === 'select_presenca_manual_evento';
-    return await startDisputeTicket(interaction, eventKey, { isManual });
-  }
 }
 
 module.exports = { handleSelectMenu };

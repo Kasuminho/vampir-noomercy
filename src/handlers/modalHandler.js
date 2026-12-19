@@ -6,6 +6,7 @@ const { logAttendance, logAuctionBidLock, logAuctionBidUnlock } = require('../se
 const { getLeiloes, saveLeiloes, getConfig } = require('../database/db');
 const { channels } = require('../config/channels');
 const { buildMemberDetailEmbed } = require('../services/staffMemberService');
+const { isStaffMember } = require('../utils/permissions');
 
 async function handleModalSubmit(interaction) {
   const { customId, fields, user } = interaction;
@@ -279,6 +280,9 @@ async function handleModalSubmit(interaction) {
 
   // 5. Modal de Presença em Lote (Staff)
   if (customId === 'modal_staff_presenca_lote') {
+    if (!isStaffMember(interaction.member)) {
+      return interaction.reply({ content: '❌ Acesso restrito à Staff!', flags: MessageFlags.Ephemeral });
+    }
     const eventoNome = fields.getTextInputValue('input_lote_evento');
     const inputJogadores = fields.getTextInputValue('input_lote_jogadores');
     let lastHitInput = null;
@@ -341,6 +345,9 @@ async function handleModalSubmit(interaction) {
 
   // 6. Modal Criar Leilão de Drop (Staff)
   if (customId.startsWith('modal_staff_criar_leilao')) {
+    if (!isStaffMember(interaction.member)) {
+      return interaction.reply({ content: '❌ Acesso restrito à Staff!', flags: MessageFlags.Ephemeral });
+    }
     const targetClass = customId.startsWith('modal_staff_criar_leilao_')
       ? customId.replace('modal_staff_criar_leilao_', '')
       : 'Livre';

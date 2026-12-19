@@ -14,7 +14,8 @@ const { executeMonthlyDecay } = require('../services/monthlyDecayService');
 const { calculateDkpReward } = require('../services/dkpCalculator');
 const { logDisputeApproved, logAttendance } = require('../services/loggerService');
 const { getConfig, getLeiloes, syncActiveAuctions } = require('../database/db');
-const { channels, roles } = require('../config/channels');
+const { channels } = require('../config/channels');
+const { isStaffMember } = require('../utils/permissions');
 const { startCpUpdateTicket, handleTicketButton } = require('../services/ticketService');
 const {
   getStaffOverviewData,
@@ -25,15 +26,6 @@ const {
   buildMemberDetailEmbed,
   buildStaffPanelComponents
 } = require('../services/staffMemberService');
-
-function isStaffMember(member) {
-  if (!member) return false;
-  if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
-  if (member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
-  return member.roles.cache.has(roles.staff) ||
-         member.roles.cache.has(roles.lider) ||
-         member.roles.cache.has(roles.admGuerra);
-}
 
 async function handleButtonClick(interaction) {
   const { customId, user, member, guild } = interaction;

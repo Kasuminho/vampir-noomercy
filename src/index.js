@@ -80,6 +80,7 @@ const PROTECTED_PANEL_CHANNELS = new Set([
   channels['atualizacao-cp'],
   channels['justificar-ausencia'],
   channels['contestacao-presenca'],
+  channels['presenca-manual'],
   channels['comando-staff']
 ]);
 

@@ -5,25 +5,13 @@ const {
   ButtonBuilder,
   ButtonStyle,
   AttachmentBuilder,
-  MessageFlags,
-  PermissionFlagsBits
+  MessageFlags
 } = require('discord.js');
 const { submitCpUpdate } = require('./memberService');
 const { submitPresenceDispute } = require('./presenceService');
-const { channels, roles } = require('../config/channels');
+const { channels } = require('../config/channels');
 const { getConfig, getMembers, saveMembers, getPresencas, savePresencas } = require('../database/db');
-
-function isStaffMember(member) {
-  if (!member) return false;
-  if (member.permissions && member.permissions.has(PermissionFlagsBits.Administrator)) return true;
-  if (member.permissions && member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
-  if (member.roles && member.roles.cache) {
-    return member.roles.cache.has(roles.staff) ||
-           member.roles.cache.has(roles.lider) ||
-           member.roles.cache.has(roles.admGuerra);
-  }
-  return false;
-}
+const { isStaffMember } = require('../utils/permissions');
 
 // Guarda os estados dos tickets ativos em memória:
 // threadId -> { userId, type: 'cp' | 'dispute', step, data, timer, expiresAt }
@@ -658,7 +646,8 @@ async function handleTicketButton(interaction) {
           new ButtonBuilder().setCustomId(`btn_rejeitar_disp_${dispute.disputeId}`).setLabel('Rejeitar').setStyle(ButtonStyle.Danger).setEmoji('❌')
         );
 
-        const pingContent = isManual ? '<@273600843251712020> 📸 **Nova presença manual aguardando aprovação!**' : undefined;
+        const reviewerId = getConfig().manualPresenceReviewerId || '273600843251712020';
+        const pingContent = isManual ? `<@${reviewerId}> 📸 **Nova presença manual aguardando aprovação!**` : undefined;
         const sentMsg = await ch.send({ content: pingContent, embeds: [embed], files, components: [row] });
         if (sentMsg && sentMsg.attachments && sentMsg.attachments.size > 0) {
           const permUrl = sentMsg.attachments.first().url;

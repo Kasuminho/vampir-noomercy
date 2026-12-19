@@ -4,9 +4,9 @@ const {
   ButtonBuilder,
   ButtonStyle,
   ChannelType,
-  MessageFlags,
-  PermissionFlagsBits
+  MessageFlags
 } = require('discord.js');
+const { isStaffMember } = require('../utils/permissions');
 const { submitCpUpdate, getMember, getMemberDkp, getCpRanking, resolveMembersBatch, removeMemberAndStripRoles } = require('../services/memberService');
 const { calculateDkpReward } = require('../services/dkpCalculator');
 const { recordEventAttendance, submitPresenceDispute, registerAbsence, buildPresenceResultEmbeds } = require('../services/presenceService');
@@ -38,30 +38,6 @@ const {
   createStaffPanelEmbed,
   createStaffPanelButtons
 } = require('../ui/panels');
-
-function isStaffMember(member) {
-  if (!member) return false;
-  if (member.permissions && member.permissions.has(PermissionFlagsBits.Administrator)) return true;
-  if (member.permissions && member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
-  if (member.roles && member.roles.cache) {
-    return member.roles.cache.has(roles.staff) ||
-           member.roles.cache.has(roles.lider) ||
-           member.roles.cache.has(roles.admGuerra);
-  }
-  return false;
-}
-
-function formatPresenceMemberLine(m) {
-  const lastHitTag = m.isLastHit ? ' • 🎯 **[LAST HIT +10 DKP]**' : '';
-  const points = m.totalAwardedDkp || m.calc?.finalDkp || 0;
-  if (m.calc.cutoffStatus && m.calc.cutoffStatus.isCut) {
-    return `🚫 <@${m.userId}> (${m.nick || m.userTag}): **0 DKP** *(Cortado: ${m.calc.cutoffStatus.details.failedReason})*${lastHitTag}`;
-  }
-  if (m.calc.cutoffStatus && m.calc.cutoffStatus.inGracePeriod) {
-    return `⚠️ <@${m.userId}> (${m.nick || m.userTag}): **+${points} DKP** *(Aviso: meta vence em ${m.calc.cutoffStatus.details.daysLeft}d)*${lastHitTag}`;
-  }
-  return `• <@${m.userId}> (${m.nick || m.userTag}): **+${points} DKP** *(Mult: ${m.calc.combinedMultiplier}x)*${lastHitTag}`;
-}
 
 async function handleSlashCommand(interaction) {
   const { commandName, options, user, guild } = interaction;
@@ -609,6 +585,9 @@ async function handleSlashCommand(interaction) {
 
   // 10. /configurar-regua (Staff) - Comando Único
   if (commandName === 'configurar-regua') {
+    if (!isStaffMember(interaction.member)) {
+      return interaction.reply({ content: '❌ Acesso restrito à Staff!', flags: MessageFlags.Ephemeral });
+    }
     const cpMinimo = options.getInteger('cp_minimo');
     const nivelMinimo = options.getInteger('nivel_minimo');
     const baseCp = options.getInteger('base_cp');
@@ -742,6 +721,9 @@ async function handleSlashCommand(interaction) {
 
   // 11. /reset-mensal-executar (Staff)
   if (commandName === 'reset-mensal-executar') {
+    if (!isStaffMember(interaction.member)) {
+      return interaction.reply({ content: '❌ Acesso restrito à Staff!', flags: MessageFlags.Ephemeral });
+    }
     const logsId = channels['logs-dkp'];
     const res = executeMonthlyDecay(interaction.client, logsId, `Staff Manual: ${user.tag || user.username}`);
 
@@ -753,6 +735,9 @@ async function handleSlashCommand(interaction) {
 
   // 12. /setup-paineis (Staff)
   if (commandName === 'setup-paineis') {
+    if (!isStaffMember(interaction.member)) {
+      return interaction.reply({ content: '❌ Acesso restrito à Staff!', flags: MessageFlags.Ephemeral });
+    }
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     try {
