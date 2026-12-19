@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 const { channels } = require('../config/channels');
 const { getLeiloes, saveLeiloes, syncActiveAuctions, getDeliveriesData, toggleAuctionDelivery } = require('../database/db');
@@ -10,16 +11,88 @@ const { notifyItemDelivered } = require('../services/loggerService');
 const PORT = parseInt(process.env.PORT || process.env.OVERLAY_PORT || '3001', 10);
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
 
+function safeEqual(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function isLoopbackRequest(req) {
+  const remoteIp = req.socket?.remoteAddress || '';
+  const hasForwarded = Boolean(req.headers['x-forwarded-for'] || req.headers['forwarded']);
+  if (hasForwarded) return false;
+  return remoteIp === '127.0.0.1' || remoteIp === '::1' || remoteIp === '::ffff:127.0.0.1';
+}
+
+function checkPanelAuth(req) {
+  const configuredPassword = process.env.PANEL_PASSWORD;
+
+  // Sem senha configurada: permite apenas acesso local direto (127.0.0.1 / ::1)
+  if (!configuredPassword) {
+    if (isLoopbackRequest(req)) return { authorized: true };
+    return {
+      authorized: false,
+      status: 403,
+      message: 'Acesso externo bloqueado. Configure PANEL_PASSWORD no .env para expor o painel.'
+    };
+  }
+
+  const authHeader = req.headers['authorization'] || '';
+  const tokenHeader = req.headers['x-panel-token'] || '';
+
+  if (tokenHeader && safeEqual(tokenHeader, configuredPassword)) {
+    return { authorized: true };
+  }
+
+  if (authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    if (safeEqual(token, configuredPassword)) return { authorized: true };
+  }
+
+  if (authHeader.startsWith('Basic ')) {
+    const decoded = Buffer.from(authHeader.slice(6).trim(), 'base64').toString('utf8');
+    const sepIndex = decoded.indexOf(':');
+    const pass = sepIndex >= 0 ? decoded.slice(sepIndex + 1) : '';
+    if (safeEqual(pass, configuredPassword)) return { authorized: true };
+  }
+
+  return {
+    authorized: false,
+    status: 401,
+    challenge: 'Basic realm="Painel NooMercy / Kontrabandz"',
+    message: 'Autenticação necessária.'
+  };
+}
+
+function applyCorsHeaders(req, res) {
+  const origin = req.headers['origin'];
+  const allowedOrigin = process.env.PANEL_ALLOWED_ORIGIN;
+  const isLocalOrigin = origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+
+  if (origin && ((allowedOrigin && origin === allowedOrigin) || (process.env.NODE_ENV !== 'production' && isLocalOrigin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Panel-Token');
+}
+
 function startWebServer(client) {
   const server = http.createServer(async (req, res) => {
-    // Enable CORS for localhost and dev flexibility
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    applyCorsHeaders(req, res);
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
       return res.end();
+    }
+
+    const auth = checkPanelAuth(req);
+    if (!auth.authorized) {
+      const headers = { 'Content-Type': 'application/json; charset=utf-8' };
+      if (auth.challenge) headers['WWW-Authenticate'] = auth.challenge;
+      res.writeHead(auth.status, headers);
+      return res.end(JSON.stringify({ success: false, error: auth.message }));
     }
 
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -347,8 +420,10 @@ function startWebServer(client) {
     res.end(JSON.stringify({ error: 'Rota não encontrada' }));
   });
 
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`🌐 [WEB SERVER] Painel de Leilões em Lote ativo em: http://localhost:${PORT}`);
+  const bindHost = process.env.PANEL_HOST || (process.env.PANEL_PASSWORD ? '0.0.0.0' : '127.0.0.1');
+  server.listen(PORT, bindHost, () => {
+    const authMode = process.env.PANEL_PASSWORD ? 'Autenticação ativa (PANEL_PASSWORD)' : 'Somente localhost (sem PANEL_PASSWORD)';
+    console.log(`🌐 [WEB SERVER] Painel de Leilões ativo em http://${bindHost === '0.0.0.0' ? 'localhost' : bindHost}:${PORT} (${authMode})`);
   });
 
   server.on('error', (err) => {
@@ -362,4 +437,4 @@ function startWebServer(client) {
   return server;
 }
 
-module.exports = { startWebServer };
+module.exports = { startWebServer, checkPanelAuth, isLoopbackRequest };
