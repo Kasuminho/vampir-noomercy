@@ -69,7 +69,7 @@ function getSlashCommands() {
     new SlashCommandBuilder()
       .setName('presenca')
       .setDescription('[STAFF] Gestão de presença de bosses e eventos.')
-      .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
       .addSubcommand(sub =>
         sub.setName('marcar-lote')
           .setDescription('Marca presença para múltiplos jogadores de uma vez por Nicks in-game, @menções ou IDs.')
@@ -99,7 +99,7 @@ function getSlashCommands() {
     new SlashCommandBuilder()
       .setName('leilao')
       .setDescription('[STAFF] Criação e gerenciamento de leilões de drops com DKP Lock.')
-      .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
       .addSubcommand(sub =>
         sub.setName('iniciar')
           .setDescription('Inicia um novo leilão de drop em #leilao-drops.')
@@ -196,7 +196,7 @@ function getSlashCommands() {
     new SlashCommandBuilder()
       .setName('painel-membros')
       .setDescription('[STAFF] Consulta painel de membros, CPs atrasados, presenças e fichas detalhadas.')
-      .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
       .addSubcommand(sub =>
         sub.setName('visao-geral')
           .setDescription('Exibe a visão geral dos combatentes, estatísticas e regularidade de CP.')
