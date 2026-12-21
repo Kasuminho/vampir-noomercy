@@ -37,6 +37,7 @@ const memoryCache = {
 };
 
 let isInitialized = false;
+let isPgAvailable = process.env.USE_LOCAL_DB !== 'true';
 const persistedHistoryIds = new Set();
 let dkpWriteQueue = Promise.resolve();
 
@@ -69,6 +70,18 @@ function saveJsonBackup(filename, data) {
 // ==========================================
 async function initDatabase() {
   if (isInitialized) return;
+
+  if (!isPgAvailable) {
+    console.log('💾 [LOCAL DB] Modo banco local JSON ativado (USE_LOCAL_DB=true). Carregando data/*.json...');
+    memoryCache.config = readJson('config.json');
+    memoryCache.members = readJson('members.json');
+    memoryCache.dkp = readJson('dkp.json', { balances: {}, history: [] });
+    memoryCache.presencas = readJson('presencas.json', { events: {}, disputes: {} });
+    memoryCache.ausencias = readJson('ausencias.json', { requests: [], list: [] });
+    memoryCache.leiloes = readJson('leiloes.json', { active: {}, history: [] });
+    isInitialized = true;
+    return;
+  }
 
   console.log('[POSTGRES] Conectando e hidratando cache a partir do banco vampir_noomercy...');
   try {
@@ -252,6 +265,7 @@ async function initDatabase() {
     console.log(`✅ [POSTGRES] Hidratação concluída: ${Object.keys(memoryCache.members).length} membros carregados com persistência ativa!`);
   } catch (err) {
     console.error('⚠️ [POSTGRES] Falha na conexão/hidratação inicial. Usando fallback JSON local:', err.message);
+    isPgAvailable = false;
     memoryCache.config = readJson('config.json');
     memoryCache.members = readJson('members.json');
     memoryCache.dkp = readJson('dkp.json', { balances: {}, history: [] });
@@ -275,6 +289,7 @@ function getConfig() {
 function saveConfig(data) {
   memoryCache.config = data;
   saveJsonBackup('config.json', data);
+  if (!isPgAvailable) return;
 
   pool.query(
     `INSERT INTO system_config (key, value, updated_at)
@@ -293,6 +308,7 @@ function getMembers() {
 function saveMembers(data) {
   memoryCache.members = data;
   saveJsonBackup('members.json', data);
+  if (!isPgAvailable) return;
 
   // Sincroniza membros assincronamente no Postgres
   setImmediate(async () => {
@@ -414,6 +430,7 @@ async function flushDkpToPostgres(data) {
 function saveDkp(data) {
   memoryCache.dkp = data;
   saveJsonBackup('dkp.json', data);
+  if (!isPgAvailable) return;
 
   setImmediate(() => {
     dkpWriteQueue = dkpWriteQueue
@@ -433,6 +450,7 @@ function getPresencas() {
 function savePresencas(data) {
   memoryCache.presencas = data;
   saveJsonBackup('presencas.json', data);
+  if (!isPgAvailable) return;
 
   setImmediate(async () => {
     // 1. Events
@@ -505,6 +523,7 @@ function getAusencias() {
 function saveAusencias(data) {
   memoryCache.ausencias = data;
   saveJsonBackup('ausencias.json', data);
+  if (!isPgAvailable) return;
 
   setImmediate(async () => {
     const allAus = [...(data.requests || []), ...(data.list || [])];
@@ -546,6 +565,9 @@ function getLeiloes() {
 }
 
 async function syncActiveAuctions() {
+  if (!isPgAvailable) {
+    return memoryCache.leiloes ? memoryCache.leiloes.active : {};
+  }
   try {
     const auctionsRes = await pool.query(`
       SELECT a.*, m.nick as member_nick, m.classe as member_classe, m.user_tag as member_tag
@@ -589,6 +611,39 @@ async function syncActiveAuctions() {
 }
 
 async function getDeliveriesData() {
+  if (!isPgAvailable) {
+    const leiloes = getLeiloes();
+    const members = getMembers();
+    const allAuctions = [
+      ...Object.values(leiloes.active || {}),
+      ...(leiloes.history || [])
+    ];
+    return allAuctions
+      .filter(a => (a.currentBid || 0) > 0 && a.highestBidderId)
+      .sort((a, b) => (b.endsAtTimestamp || 0) - (a.endsAtTimestamp || 0))
+      .map(a => {
+        const m = members[a.highestBidderId] || {};
+        return {
+          id: a.id,
+          itemName: a.itemName,
+          currentBid: a.currentBid,
+          highestBidderId: a.highestBidderId,
+          highestBidderTag: m.userTag || a.highestBidderTag || 'Membro',
+          highestBidderNick: m.nick || a.highestBidderNick || m.userTag || 'Sem Nick',
+          highestBidderClass: m.classe || a.highestBidderClass || a.targetClass || 'Livre',
+          targetClass: a.targetClass || 'Livre',
+          imageUrl: a.imageUrl || null,
+          channelId: a.channelId || null,
+          status: a.status,
+          delivered: a.delivered || false,
+          deliveredAt: a.deliveredAt || null,
+          deliveredBy: a.deliveredBy || null,
+          createdAt: a.startedAt || a.createdAt || null,
+          isCurrentBatch: true,
+          endsAtTimestamp: a.endsAtTimestamp || null
+        };
+      });
+  }
   try {
     const res = await pool.query(`
       SELECT a.*, m.nick as member_nick, m.classe as member_classe, m.user_tag as member_tag
@@ -627,8 +682,19 @@ async function getDeliveriesData() {
 }
 
 async function toggleAuctionDelivery(auctionId, delivered, deliveredBy = 'Staff') {
+  const now = delivered ? new Date() : null;
+  if (!isPgAvailable) {
+    const leiloes = getLeiloes();
+    const target = leiloes.active?.[auctionId] || (leiloes.history || []).find(a => String(a.id) === String(auctionId));
+    if (target) {
+      target.delivered = Boolean(delivered);
+      target.deliveredAt = now ? now.toISOString() : null;
+      target.deliveredBy = delivered ? deliveredBy : null;
+      saveJsonBackup('leiloes.json', leiloes);
+    }
+    return { success: true, delivered: Boolean(delivered), auctionId };
+  }
   try {
-    const now = delivered ? new Date() : null;
     await pool.query(
       `UPDATE auctions
        SET delivered = $1, delivered_at = $2, delivered_by = $3,
@@ -651,6 +717,7 @@ async function toggleAuctionDelivery(auctionId, delivered, deliveredBy = 'Staff'
 function saveLeiloes(data) {
   memoryCache.leiloes = data;
   saveJsonBackup('leiloes.json', data);
+  if (!isPgAvailable) return;
 
   setImmediate(async () => {
     // 1. Ativos
@@ -742,18 +809,20 @@ async function deleteMemberData(userId) {
     saveJsonBackup('dkp.json', memoryCache.dkp);
   }
 
-  try {
-    const resMem = await pool.query('DELETE FROM members WHERE user_id = $1;', [userId]);
-    if (resMem.rowCount > 0) hadMemberRecord = true;
-  } catch (err) {
-    console.error(`Erro ao deletar membro ${userId} do Postgres:`, err.message);
-  }
+  if (isPgAvailable) {
+    try {
+      const resMem = await pool.query('DELETE FROM members WHERE user_id = $1;', [userId]);
+      if (resMem.rowCount > 0) hadMemberRecord = true;
+    } catch (err) {
+      console.error(`Erro ao deletar membro ${userId} do Postgres:`, err.message);
+    }
 
-  try {
-    const resDkp = await pool.query('DELETE FROM dkp_balances WHERE user_id = $1;', [userId]);
-    if (resDkp.rowCount > 0) hadDkpRecord = true;
-  } catch (err) {
-    console.error(`Erro ao deletar saldo DKP de ${userId} do Postgres:`, err.message);
+    try {
+      const resDkp = await pool.query('DELETE FROM dkp_balances WHERE user_id = $1;', [userId]);
+      if (resDkp.rowCount > 0) hadDkpRecord = true;
+    } catch (err) {
+      console.error(`Erro ao deletar saldo DKP de ${userId} do Postgres:`, err.message);
+    }
   }
 
   return { hadMemberRecord, hadDkpRecord };
