@@ -61,5 +61,185 @@
     "lastApprovedPrint": null,
     "lastApprovedAt": "2026-12-21T13:34:11.238Z",
     "approvedBy": "Kasumo (Finalização Manual)"
+  },
+  "920842520114659370": {
+    "userId": "920842520114659370",
+    "userTag": "jesusbro0166",
+    "history": [
+      {
+        "cp": 840000,
+        "nivel": 94,
+        "classe": "Carnage",
+        "date": "2026-12-21T13:59:17.286Z",
+        "approvedBy": "273600843251712020"
+      }
+    ],
+    "pendingSubmission": null,
+    "rejectedHistory": [
+      {
+        "submissionId": "sub_1797860432540_818",
+        "userId": "920842520114659370",
+        "userTag": "jesusbro0166",
+        "nick": "OVO",
+        "classe": "Carnage",
+        "nivel": 94,
+        "cp": 8400000,
+        "printUrl": "https://cdn.discordapp.com/attachments/1584565710464622682/1584566260367368222/IMG-20261221-WA0036.jpg?ex=6b2a7dd4&is=6b292c54&hm=5c283ab8e646d31a4aff656c544746155ecaac64b61e4274da23490efc04f2c5&",
+        "isRegistration": true,
+        "status": "rejected",
+        "submittedAt": "2026-12-21T13:40:32.540Z",
+        "rejectionReason": "Print ilegível ou divergente",
+        "rejectedBy": "273600843251712020",
+        "rejectedAt": "2026-12-21T13:49:28.313Z"
+      }
+    ],
+    "nick": "OVO",
+    "classe": "Carnage",
+    "nivel": 94,
+    "cp": 840000,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584569521040269314/1584569844647333989/IMG-20261221-WA0036.jpg?ex=6b2a812a&is=6b292faa&hm=3c02e28b2dd8b7dcb3fcea85710b7ae0eecf3899e3d5b60a400e51ceca8b5ab9&",
+    "lastApprovedAt": "2026-12-21T13:59:17.286Z",
+    "approvedBy": "273600843251712020"
+  },
+  "1177008353927495710": {
+    "userId": "1177008353927495710",
+    "userTag": "jmacedx",
+    "history": [
+      {
+        "cp": 625218,
+        "nivel": 83,
+        "classe": "Bloodstained",
+        "date": "2026-12-21T13:49:34.572Z",
+        "approvedBy": "273600843251712020"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "JMX",
+    "classe": "Bloodstained",
+    "nivel": 83,
+    "cp": 625218,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584567951816663121/1584568196667805706/image.png?ex=6b2a7fa1&is=6b292e21&hm=6e2b6b27a805e88445344d59ff5517dc119616b4e47bb920d886c11dc2b29bf6&",
+    "lastApprovedAt": "2026-12-21T13:49:34.572Z",
+    "approvedBy": "273600843251712020"
+  },
+  "722956942527561729": {
+    "userId": "722956942527561729",
+    "userTag": "guilhermebaggio.",
+    "history": [
+      {
+        "cp": 830000,
+        "nivel": 93,
+        "classe": "Bloodstained",
+        "date": "2026-12-21T13:53:09.574Z",
+        "approvedBy": "273600843251712020"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "Ghostface",
+    "classe": "Bloodstained",
+    "nivel": 93,
+    "cp": 830000,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584567797718188166/1584569375430545458/9f98f96e-ed7b-4272-8375-710c09576c4e.jpg?ex=6b2a80ba&is=6b292f3a&hm=dc804ffe6921a9942450024cb08c9203da9ddd5d352ce68b0d54be72f3bd5a03&",
+    "lastApprovedAt": "2026-12-21T13:53:09.574Z",
+    "approvedBy": "273600843251712020"
+  },
+  "570376636051095562": {
+    "userId": "570376636051095562",
+    "userTag": "douglasmr.",
+    "history": [
+      {
+        "cp": 525000,
+        "nivel": 78,
+        "classe": "Carnage",
+        "date": "2026-12-21T15:26:28.070Z",
+        "approvedBy": "273600843251712020"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "KinGZ",
+    "classe": "Carnage",
+    "nivel": 78,
+    "cp": 525000,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584572178106556466/1584572396894167050/rn_image_picker_lib_temp_0c4102a9-e759-47f0-aca0-866498291065.jpg?ex=6b2a838b&is=6b29320b&hm=30c9c3e2d0c476e8f1db5b987de4a2800056a851b3f5d16dff49148de3b3c2fd&",
+    "lastApprovedAt": "2026-12-21T15:26:28.070Z",
+    "approvedBy": "273600843251712020"
+  },
+  "555928204884574218": {
+    "userId": "555928204884574218",
+    "userTag": "michellitos",
+    "history": [
+      {
+        "cp": 564366,
+        "nivel": 80,
+        "classe": "Carnage",
+        "date": "2026-12-21T15:26:30.642Z",
+        "approvedBy": "273600843251712020"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "painho",
+    "classe": "Carnage",
+    "nivel": 80,
+    "cp": 564366,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584576594037448856/1584576847721668689/Screenshot_20261221_104739_VAMPIR.jpg?ex=6b2a87b0&is=6b293630&hm=b731134bd780d1bac40266bde7bac9a6421caa4fb7d11a9b5d1ddf36239cc877&",
+    "lastApprovedAt": "2026-12-21T15:26:30.642Z",
+    "approvedBy": "273600843251712020"
+  },
+  "365573793063632896": {
+    "userId": "365573793063632896",
+    "userTag": "sumleaf.",
+    "history": [
+      {
+        "cp": 849036,
+        "nivel": 94,
+        "classe": "Grim Reaper",
+        "date": "2026-12-21T16:03:12.337Z",
+        "approvedBy": "1177008353927495710"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "Sumleaf",
+    "classe": "Grim Reaper",
+    "nivel": 94,
+    "cp": 849036,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584600510269231318/1584601490108977385/image.png?ex=6b2a9ea3&is=6b294d23&hm=faa8e73060144b596fdaeaeefa87ea288e4398f3b5c48ba5e7834d429ae6383c&",
+    "lastApprovedAt": "2026-12-21T16:03:12.337Z",
+    "approvedBy": "1177008353927495710"
+  },
+  "1216946105611321347": {
+    "userId": "1216946105611321347",
+    "userTag": "thiaguinhooo15",
+    "history": [],
+    "pendingSubmission": {
+      "submissionId": "sub_1797870502260_374",
+      "userId": "1216946105611321347",
+      "userTag": "thiaguinhooo15",
+      "nick": "ThiagoBro",
+      "classe": "Viper",
+      "nivel": 95,
+      "cp": 876606,
+      "printUrl": "https://cdn.discordapp.com/attachments/1584608151326695608/1584608498552148122/IMG_6689.jpg?ex=6b2aa52a&is=6b2953aa&hm=e5c631f4d6915a2dde60b132ad2f08acc4d757c9b1f89fe1f0ff2cca9a4b0a0f&",
+      "isRegistration": true,
+      "status": "pending",
+      "submittedAt": "2026-12-21T16:28:22.260Z"
+    }
+  },
+  "192804056236818432": {
+    "userId": "192804056236818432",
+    "userTag": "andersonmelo9611",
+    "history": [],
+    "pendingSubmission": {
+      "submissionId": "sub_1797872378686_132",
+      "userId": "192804056236818432",
+      "userTag": "andersonmelo9611",
+      "nick": "NADAADIZER",
+      "classe": "Carnage",
+      "nivel": 82,
+      "cp": 558000,
+      "printUrl": "https://cdn.discordapp.com/attachments/1584616084495925329/1584616355611807855/image.png?ex=6b2aac7b&is=6b295afb&hm=2c149ddfec27142465133946b528a8869ba26c05ee8e21971a743d8dd77d3c7e&",
+      "isRegistration": true,
+      "status": "pending",
+      "submittedAt": "2026-12-21T16:59:38.686Z"
+    }
   }
 }
