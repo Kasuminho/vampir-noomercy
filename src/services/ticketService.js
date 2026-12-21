@@ -76,6 +76,7 @@ async function startCpUpdateTicket(interaction) {
   ticketLocks.add(user.id);
   let thread;
   try {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const isRegistration = channel.id === channels['registro'] || (!memberData || !memberData.classe || !memberData.cp);
     const threadPrefix = isRegistration ? 'alistamento' : 'cp';
     const threadReason = isRegistration ? `Ticket de novo alistamento para ${user.tag}` : `Ticket de atualização semanal de CP para ${user.tag}`;
@@ -151,9 +152,8 @@ async function startCpUpdateTicket(interaction) {
     ticketLocks.delete(user.id);
   }
 
-  return interaction.reply({
-    content: `🦇 Seu ticket exclusivo foi aberto em <#${thread.id}>! Corre lá que você tem 10 minutos.`,
-    flags: MessageFlags.Ephemeral
+  return interaction.editReply({
+    content: `🦇 Seu ticket exclusivo foi aberto em <#${thread.id}>! Corre lá que você tem 10 minutos.`
   });
 }
 
@@ -171,6 +171,8 @@ async function startDisputeTicket(interaction, eventKey, opts = {}) {
       });
     }
   }
+
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   const threadPrefix = isManual ? '📸-presenca' : '🔍-revisao';
   const threadReason = isManual
@@ -240,11 +242,10 @@ async function startDisputeTicket(interaction, eventKey, opts = {}) {
 
   await thread.send({ embeds: [introEmbed] });
 
-  return interaction.reply({
+  return interaction.editReply({
     content: isManual
       ? `📸 Seu ticket de presença foi aberto em <#${thread.id}>! Anexe o print lá.`
-      : `🦇 Seu ticket de revisão foi aberto em <#${thread.id}>! Anexe a foto lá.`,
-    flags: MessageFlags.Ephemeral
+      : `🦇 Seu ticket de revisão foi aberto em <#${thread.id}>! Anexe a foto lá.`
   });
 }
 
