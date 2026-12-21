@@ -75,7 +75,7 @@ async function handleMemberCommand(interaction) {
     const embed = new EmbedBuilder()
       .setTitle(`💰 EXTRATO DE DKP • ${memberData.nick || user.username}`)
       .setColor('#9B59B6')
-      .setDescription(`Status atual da sua carteira no sistema **NooMercy**:`)
+      .setDescription(`Status atual da sua carteira no sistema **ClubeDasWinx**:`)
       .addFields(
         { name: '💎 DKP Total', value: `**${dkpInfo.totalDkp}** pts`, inline: true },
         { name: '🔒 DKP Bloqueado (Lances)', value: `**${dkpInfo.lockedDkp}** pts`, inline: true },
@@ -124,7 +124,7 @@ async function handleMemberCommand(interaction) {
         { name: '📈 Mult. Nível', value: `\`${calc.multLvl}x\``, inline: true },
         { name: '✨ DKP TOTAL ESTIMADO', value: `**+${calc.finalDkp} DKP** (Mult Total: ${calc.combinedMultiplier}x)`, inline: false }
       )
-      .setFooter({ text: 'NooMercy DKP System' });
+      .setFooter({ text: 'ClubeDasWinx DKP System' });
 
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     return true;
@@ -151,7 +151,7 @@ async function handleMemberCommand(interaction) {
       });
 
       const embed = new EmbedBuilder()
-        .setTitle('🏆 RANKING GERAL DA GUILDA • NOOMERCY')
+        .setTitle('🏆 RANKING GERAL DA GUILDA • CLUBEDASWINX')
         .setColor('#F1C40F')
         .setDescription(lines.join('\n'))
         .setFooter({ text: `Top ${ranking.length} jogadores ordenados por poder • Valores de CP confidenciais` })

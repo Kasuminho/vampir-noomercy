@@ -4,7 +4,7 @@ const { startDecayScheduler } = require('./services/monthlyDecayService');
 const { finalizeAuction, renderAuctionEmbed, closeAuctionThread } = require('./services/auctionService');
 const { getMemberDkp } = require('./services/memberService');
 const { logAuctionWon } = require('./services/loggerService');
-const { handleTicketMessage } = require('./services/ticketService');
+const { handleTicketMessage, cleanupOrphanTicketThreads } = require('./services/ticketService');
 const { getLeiloes, initDatabase, syncActiveAuctions } = require('./database/db');
 const { channels } = require('./config/channels');
 const { startWebServer } = require('./server/webServer');
@@ -45,7 +45,7 @@ function startAuctionChecker() {
 }
 
 client.once('clientReady', async () => {
-  console.log(`[NOOMERCY BOT] Online e pronto como ${client.user.tag}!`);
+  console.log(`[CLUBEDASWINX BOT] Online e pronto como ${client.user.tag}!`);
 
   // Hidrata o cache de membros do Discord em background para auditoria imediata
   for (const guild of client.guilds.cache.values()) {
@@ -63,8 +63,11 @@ client.once('clientReady', async () => {
   // Inicia monitor de encerramento de leilões
   startAuctionChecker();
 
-  // Inicia o Web Server para o Painel de Leilões em Lote (Porta 3000 / localhost)
+  // Inicia o Web Server para o Painel de Leilões em Lote (Porta 3001 / localhost)
   startWebServer(client);
+
+  // Protocolo pós-restart: limpa chats de tickets órfãos e avisa os membros
+  await cleanupOrphanTicketThreads(client).catch(err => console.error('[ORPHAN CLEANUP]', err.message));
 
   console.log('[SISTEMA] Módulos de presença, CP, DKP Lock, Leilões em Lote e Virada Mensal prontos.');
 });
@@ -105,6 +108,14 @@ async function main() {
   await initDatabase();
   await client.login(process.env.DISCORD_TOKEN);
 }
+
+process.on('unhandledRejection', (err) => {
+  console.error('⚠️ [UNHANDLED REJECTION]', err?.message || err);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('⚠️ [UNCAUGHT EXCEPTION]', err?.message || err);
+});
 
 main().catch(err => {
   console.error('Falha crítica ao iniciar bot:', err);

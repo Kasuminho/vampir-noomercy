@@ -78,7 +78,7 @@ async function handleStaffCommand(interaction) {
           .setTitle('📢 COMUNICADO OFICIAL • ATUALIZAÇÃO DA RÉGUA DE DKP')
           .setColor('#E74C3C')
           .setDescription(
-            `A liderança da **NooMercy** estabeleceu a nova régua de corte e metas de poder para pontuação de DKP!\n\n` +
+            `A liderança da **ClubeDasWinx** estabeleceu a nova régua de corte e metas de poder para pontuação de DKP!\n\n` +
             `🎯 **REQUISITOS MÍNIMOS ESTABELECIDOS:**\n` +
             `• **Combat Power (CP) Mínimo**: **${cpMinimo.toLocaleString('pt-BR')} CP**\n` +
             `• **Nível Mínimo**: **Nv. ${nivelMinimo}**\n\n` +
@@ -92,7 +92,7 @@ async function handleStaffCommand(interaction) {
             `• **Bônus de CP**: **+${bonusPasso}%** a cada degrau de **${passoCp.toLocaleString('pt-BR')} CP** (Teto: **${tetoCp}x**)\n` +
             `• **Bônus de Nível**: **+${bonusNivel}%** por nível acima da base (Teto: **${tetoNivel}x**)`
           )
-          .setFooter({ text: `Atualizado por ${user.tag || user.username} • NooMercy DKP` })
+          .setFooter({ text: `Atualizado por ${user.tag || user.username} • ClubeDasWinx DKP` })
           .setTimestamp();
 
         await annChannel.send({ embeds: [announceEmbed] });
@@ -128,7 +128,7 @@ async function handleStaffCommand(interaction) {
     });
 
     const embed = new EmbedBuilder()
-      .setTitle('📐 RÉGUA ATIVA & HISTÓRICO DE CORTES • NOOMERCY')
+      .setTitle('📐 RÉGUA ATIVA & HISTÓRICO DE CORTES • CLUBEDASWINX')
       .setColor('#9B59B6')
       .addFields(
         {
@@ -147,7 +147,7 @@ async function handleStaffCommand(interaction) {
           inline: true
         }
       )
-      .setFooter({ text: 'NooMercy DKP Governance' });
+      .setFooter({ text: 'ClubeDasWinx DKP Governance' });
 
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     return true;

@@ -52,7 +52,7 @@ async function handleListActiveAuctions(interaction, options) {
   });
 
   const embed = new EmbedBuilder()
-    .setTitle(`🔥 LEILÕES DE DROPS ATIVOS • NOOMERCY`)
+    .setTitle(`🔥 LEILÕES DE DROPS ATIVOS • CLUBEDASWINX`)
     .setColor('#E67E22')
     .setDescription(
       `📊 Exibindo **${lista.length}** item(ns)` +
@@ -61,7 +61,7 @@ async function handleListActiveAuctions(interaction, options) {
       `\n\n💡 *Clique nos tópicos abaixo ou acesse <#${channels['leilao-drops']}> para dar seu lance!*`
     )
     .addFields(fields)
-    .setFooter({ text: `NooMercy DKP • Vlad, o Drácula da Shopee` })
+    .setFooter({ text: `ClubeDasWinx DKP • Vlad, o Drácula da Shopee` })
     .setTimestamp();
 
   const row = new ActionRowBuilder().addComponents(

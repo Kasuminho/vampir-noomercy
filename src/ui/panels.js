@@ -8,7 +8,7 @@ const {
 // 1. Painel de Membros (Bilingual PT/EN + Zuero Vlad)
 function createMemberPanelEmbed() {
   return new EmbedBuilder()
-    .setTitle('🧛 NOOMERCY • CENTRAL DO VAMPIRO & DKP / PLAYER & DKP HUB')
+    .setTitle('🧛 CLUBEDASWINX • CENTRAL DO VAMPIRO & DKP / PLAYER & DKP HUB')
     .setColor('#9B59B6')
     .setDescription(
       'Fala seus sanguessugas da Shopee! / Greetings bloodsuckers!\n\n' +
@@ -25,7 +25,7 @@ function createMemberPanelEmbed() {
       { name: '🧮 Simulador / Simulator', value: 'Calcule seu ganho por boss.\n*Estimate DKP gain.*', inline: true },
       { name: '🏆 Ranks / Leaderboards', value: 'Top CP geral e por classe.\n*CP ranking by class.*', inline: true }
     )
-    .setFooter({ text: 'Vlad, o Drácula da Shopee • NooMercy DKP System' })
+    .setFooter({ text: 'Vlad, o Drácula da Shopee • ClubeDasWinx DKP System' })
     .setTimestamp();
 }
 
@@ -67,7 +67,7 @@ function createCpUpdatePanelEmbed() {
       'Clique no botão abaixo para abrir seu **Ticket Exclusivo de 10 Minutos**. O Vlad vai conversar com você no chat e você manda a foto direto da galeria do celular!\n' +
       '*Click the button below to start your private 10-minute ticket. Vlad will guide you step-by-step and you can upload photos directly from your phone gallery!*'
     )
-    .setFooter({ text: 'NooMercy • Auditoria Semanal de Combat Power' })
+    .setFooter({ text: 'ClubeDasWinx • Auditoria Semanal de Combat Power' })
     .setTimestamp();
 }
 
@@ -96,7 +96,7 @@ function createAbsencePanelEmbed() {
       '• *Excusing absence prevents inactivity strikes, but GRANTS 0 DKP (no fight, no loot)!*\n\n' +
       'Clique no botão abaixo para registrar / Click below to submit:'
     )
-    .setFooter({ text: 'Vlad da Shopee • Transparência na NooMercy' })
+    .setFooter({ text: 'Vlad da Shopee • Transparência na ClubeDasWinx' })
     .setTimestamp();
 }
 
@@ -178,13 +178,13 @@ function createStaffPanelEmbed() {
     .setTitle('🛡️ PAINEL DE CONTROLE DA STAFF / STAFF COMMAND CENTER')
     .setColor('#2ECC71')
     .setDescription(
-      'Painel exclusivo para Oficiais e Liderança da NooMercy / Officers & Leadership exclusive panel:\n\n' +
+      'Painel exclusivo para Oficiais e Liderança da ClubeDasWinx / Officers & Leadership exclusive panel:\n\n' +
       '• **Presença em Lote / Batch Attendance:** Cole nicks do jogo ou @menções de uma vez.\n' +
       '• **Presença por Voz / Voice Attendance:** Registra presença automática de quem está na call do boss.\n' +
       '• **Criar Leilão / New Drop Auction:** Lança drop com sistema automático de DKP Lock.\n' +
       '• **Virada Mensal / Monthly Decay:** Teste do corte de 80% (agendado automático dia 1º às 00:00).'
     )
-    .setFooter({ text: 'Acesso Restrito • NooMercy Leadership' })
+    .setFooter({ text: 'Acesso Restrito • ClubeDasWinx Leadership' })
     .setTimestamp();
 }
 
@@ -222,10 +222,10 @@ function createStaffPanelButtons() {
 // 6. Painel de Registro / Alistamento Oficial (#registro)
 function createRegistrationPanelEmbed() {
   return new EmbedBuilder()
-    .setTitle('🦇 ALISTAMENTO OFICIAL & REGISTRO • NOOMERCY')
+    .setTitle('🦇 ALISTAMENTO OFICIAL & REGISTRO • CLUBEDASWINX')
     .setColor('#9B59B6')
     .setDescription(
-      'Bem-vindo ao quartel-general da **NooMercy**! / Welcome to NooMercy HQ!\n\n' +
+      'Bem-vindo ao quartel-general da **ClubeDasWinx**! / Welcome to ClubeDasWinx HQ!\n\n' +
       'Para **liberar o acesso completo** a todas as calls, canais de texto e começar a pontuar DKP nos bosses, faça o seu **Alistamento Oficial** agora mesmo!\n' +
       '*To unlock full server access (chats, voice channels) and start earning DKP, submit your Official Registration now!*\n\n' +
       '📋 **Como Funciona / How It Works:**\n' +
@@ -239,7 +239,7 @@ function createRegistrationPanelEmbed() {
       { name: '🛡️ Classes Vampir', value: '`Akasha` • `Bloodstained` • `Carnage` • `Vyper` • `Grim Reaper`', inline: true },
       { name: '⚠️ Regra Obrigatória', value: 'Sem print ou com print ilegível = cadastro recusado!', inline: true }
     )
-    .setFooter({ text: 'Vlad, o Drácula da Shopee • Alistamento NooMercy' })
+    .setFooter({ text: 'Vlad, o Drácula da Shopee • Alistamento ClubeDasWinx' })
     .setTimestamp();
 }
 

@@ -127,12 +127,12 @@ async function startCpUpdateTicket(interaction) {
     });
 
     const introEmbed = new EmbedBuilder()
-      .setTitle(isRegistration ? '🦇 ALISTAMENTO DE NOVO MEMBRO • NOOMERCY' : '🦇 ATUALIZAÇÃO SEMANAL DE CP & NÍVEL • NOOMERCY')
+      .setTitle(isRegistration ? '🦇 ALISTAMENTO DE NOVO MEMBRO • CLUBEDASWINX' : '🦇 ATUALIZAÇÃO SEMANAL DE CP & NÍVEL • CLUBEDASWINX')
       .setColor('#9B59B6')
       .setDescription(
         isRegistration
           ? `E aí <@${user.id}>, novo sangue fresco! / Welcome recruit!\n\n` +
-            `Para entrar na NooMercy e liberar os canais do Discord, precisamos validar seu boneco no jogo!\n\n` +
+            `Para entrar na ClubeDasWinx e liberar os canais do Discord, precisamos validar seu boneco no jogo!\n\n` +
             `⏱️ **Você tem 10 minutos para concluir o envio antes do ticket expirar!**\n\n` +
             `👉 **Passo 1 / Step 1:**\n` +
             `Qual é o seu **Nick exato no jogo**? / What is your exact in-game Nickname?\n` +
@@ -144,7 +144,7 @@ async function startCpUpdateTicket(interaction) {
             `Qual é o seu **Nick exato no jogo**? / What is your exact in-game Nickname?\n` +
             `*(Basta digitar seu nick aqui embaixo no chat / Just type your nick below)*`
       )
-      .setFooter({ text: 'NooMercy DKP • Vlad, o Drácula da Shopee' })
+      .setFooter({ text: 'ClubeDasWinx DKP • Vlad, o Drácula da Shopee' })
       .setTimestamp();
 
     await thread.send({ embeds: [introEmbed] });
@@ -504,7 +504,7 @@ async function handleTicketButton(interaction) {
         }
 
         const embed = new EmbedBuilder()
-          .setTitle(isNewRegistration ? '📜 NOVO ALISTAMENTO DE MEMBRO • NOOMERCY' : '🛡️ ATUALIZAÇÃO SEMANAL DE CP / NÍVEL • NOOMERCY')
+          .setTitle(isNewRegistration ? '📜 NOVO ALISTAMENTO DE MEMBRO • CLUBEDASWINX' : '🛡️ ATUALIZAÇÃO SEMANAL DE CP / NÍVEL • CLUBEDASWINX')
           .setColor(isNewRegistration ? '#9B59B6' : '#3498DB')
           .setDescription(
             isNewRegistration
@@ -695,9 +695,83 @@ async function handleTicketButton(interaction) {
   return false;
 }
 
+const TICKET_THREAD_PREFIXES = ['📋-alistamento-', '📋-cp-', '🔍-revisao-', '📸-presenca-'];
+
+/**
+ * Protocolo de limpeza pós-restart: detecta threads de tickets órfãs ("chats mortos"),
+ * avisa o membro na thread e na DM, e apaga a thread após 10 segundos.
+ */
+async function cleanupOrphanTicketThreads(client) {
+  const ticketChannelKeys = ['registro', 'atualizacao-cp', 'contestacao-presenca', 'presenca-manual'];
+  let cleanedCount = 0;
+
+  for (const key of ticketChannelKeys) {
+    const chId = channels[key];
+    if (!chId) continue;
+
+    try {
+      const ch = await client.channels.fetch(chId).catch(() => null);
+      if (!ch || !ch.threads) continue;
+
+      const active = await ch.threads.fetchActive().catch(() => null);
+      if (!active || !active.threads) continue;
+
+      for (const [, thread] of active.threads) {
+        const isTicketThread = TICKET_THREAD_PREFIXES.some(prefix => thread.name.startsWith(prefix));
+        if (!isTicketThread || activeTickets.has(thread.id)) continue;
+
+        let ownerId = null;
+        try {
+          const msgs = await thread.messages.fetch({ limit: 15 });
+          const humanMsg = msgs.find(m => !m.author.bot);
+          if (humanMsg) {
+            ownerId = humanMsg.author.id;
+          } else {
+            const botMsg = msgs.find(m => m.author.bot && m.embeds?.[0]?.description);
+            const mentionMatch = botMsg?.embeds?.[0]?.description?.match(/<@(\d+)>/);
+            if (mentionMatch) ownerId = mentionMatch[1];
+          }
+        } catch {}
+
+        const mention = ownerId ? `<@${ownerId}> ` : '';
+        await thread.send({
+          content:
+            `⚠️ **O bot foi reiniciado e este ticket perdeu a sessão!**\n` +
+            `${mention}Por favor, clique novamente no botão do canal <#${chId}> para abrir um novo ticket.\n` +
+            `🗑️ *Este chat morto será apagado em 10 segundos.*`
+        }).catch(() => {});
+
+        if (ownerId) {
+          client.users.fetch(ownerId)
+            .then(u => u.send(
+              `⚠️ **Aviso do Bot (ClubeDasWinx):**\n` +
+              `O bot acabou de reiniciar enquanto você estava com um ticket aberto em <#${chId}>.\n` +
+              `Esse chat antigo foi encerrado — por favor, abra um novo ticket lá clicando no botão novamente!`
+            ).catch(() => {}))
+            .catch(() => {});
+        }
+
+        cleanedCount++;
+        setTimeout(() => {
+          thread.delete('Limpeza automática de ticket órfão após restart').catch(() => {});
+        }, 10000);
+      }
+    } catch (err) {
+      console.error(`[ORPHAN CLEANUP] Erro ao verificar canal ${key}:`, err.message);
+    }
+  }
+
+  if (cleanedCount > 0) {
+    console.log(`🧹 [ORPHAN CLEANUP] ${cleanedCount} ticket(s) órfão(s) notificado(s) e agendado(s) para exclusão.`);
+  } else {
+    console.log('🧹 [ORPHAN CLEANUP] Nenhum chat morto encontrado.');
+  }
+}
+
 module.exports = {
   startCpUpdateTicket,
   startDisputeTicket,
   handleTicketMessage,
-  handleTicketButton
+  handleTicketButton,
+  cleanupOrphanTicketThreads
 };

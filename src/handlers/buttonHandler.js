@@ -43,7 +43,7 @@ async function handleButtonClick(interaction) {
     const embed = new EmbedBuilder()
       .setTitle(`💰 EXTRATO DE DKP • ${memberData.nick || user.username}`)
       .setColor('#9B59B6')
-      .setDescription(`Status atual da sua carteira no sistema **NooMercy**:`)
+      .setDescription(`Status atual da sua carteira no sistema **ClubeDasWinx**:`)
       .addFields(
         { name: '💎 DKP Total', value: `**${dkpInfo.totalDkp}** pts`, inline: true },
         { name: '🔒 DKP Bloqueado (Lances)', value: `**${dkpInfo.lockedDkp}** pts`, inline: true },
@@ -98,7 +98,7 @@ async function handleButtonClick(interaction) {
     });
 
     const embed = new EmbedBuilder()
-      .setTitle('🏆 RANKING GERAL DA GUILDA • NOOMERCY')
+      .setTitle('🏆 RANKING GERAL DA GUILDA • CLUBEDASWINX')
       .setColor('#F1C40F')
       .setDescription(lines.join('\n'))
       .setFooter({ text: 'Ordenado por poder de combate • Valores de CP confidenciais' })
@@ -327,7 +327,7 @@ async function handleButtonClick(interaction) {
         // Mensagem na DM diferenciada: Alistamento vs Atualização Semanal
         if (result.isNewRegistration) {
           await m.send(
-            `🦇 **BEM-VINDO À KONTRABANDZ!** ⚔️\n\n` +
+            `🦇 **BEM-VINDO À CLUBEDASWINX!** ⚔️\n\n` +
             `Seu alistamento com o personagem **${result.member.nick}** na classe **${result.member.classe}** (${(result.member.cp || 0).toLocaleString('pt-BR')} CP) foi **APROVADO** pela Staff!\n` +
             `🛡️ Você recebeu os cargos **Tripulante** e **${result.member.classe}**, e os canais da guilda foram liberados para você!\n\n` +
             `*Fique atento aos avisos em <#${channels['anuncios'] || '1563200504278950060'}> e bom jogo!*`
@@ -385,7 +385,7 @@ async function handleButtonClick(interaction) {
     }).catch(() => {});
 
     guild.members.fetch(targetUserId)
-      .then(m => m.send(`⚠️ Sua atualização de CP na guild **NooMercy** foi **RECUSADA** pela Staff (Print ilegível ou divergente). Por favor, reenvie!`).catch(() => {}))
+      .then(m => m.send(`⚠️ Sua atualização de CP na guild **ClubeDasWinx** foi **RECUSADA** pela Staff (Print ilegível ou divergente). Por favor, reenvie!`).catch(() => {}))
       .catch(() => {});
 
     return;

@@ -63,7 +63,7 @@ async function logAttendance({ client, eventName, baseDkp, registeredBy, awarded
         ) +
         (lines.length > 0 ? lines.join('\n') : '*Nenhum membro pontuado.*')
       )
-      .setFooter({ text: totalPages > 1 ? `Página ${page}/${totalPages} • NooMercy DKP Audit` : 'NooMercy DKP Audit • Vlad, o Drácula da Shopee' })
+      .setFooter({ text: totalPages > 1 ? `Página ${page}/${totalPages} • ClubeDasWinx DKP Audit` : 'ClubeDasWinx DKP Audit • Vlad, o Drácula da Shopee' })
       .setTimestamp();
 
     if (isLast && cutAwarded.length > 0) {
@@ -92,7 +92,7 @@ async function logDisputeApproved({ client, eventName, userId, userTag, dkpEarne
       `**Novo Saldo / New Balance:** **${newBalance} DKP**\n` +
       `**Aprovado por / Approved by:** <@${approvedBy}>`
     )
-    .setFooter({ text: 'NooMercy DKP Audit' })
+    .setFooter({ text: 'ClubeDasWinx DKP Audit' })
     .setTimestamp();
 
   await sendLog(client, embed);
@@ -109,7 +109,7 @@ async function logAuctionBidLock({ client, itemName, userId, userTag, amount, lo
       `**Valor do Lance / Bid Amount:** **${amount} DKP** (Travado / Locked)\n` +
       `**Saldo Livre Restante / Available DKP:** \`${availableDkp} DKP\` *(Total Travado: \`${lockedTotal} DKP\`)*`
     )
-    .setFooter({ text: 'Sistema DKP Lock • NooMercy' })
+    .setFooter({ text: 'Sistema DKP Lock • ClubeDasWinx' })
     .setTimestamp();
 
   await sendLog(client, embed);
@@ -126,7 +126,7 @@ async function logAuctionBidUnlock({ client, itemName, userId, amountUnlocked, a
       `**Valor Devolvido / Unlocked Amount:** **+${amountUnlocked} DKP** (Liberado de volta à carteira / Returned to balance)\n` +
       `**Novo Saldo Livre / New Available DKP:** \`${availableDkp} DKP\``
     )
-    .setFooter({ text: 'Sistema DKP Lock • NooMercy' })
+    .setFooter({ text: 'Sistema DKP Lock • ClubeDasWinx' })
     .setTimestamp();
 
   await sendLog(client, embed);
@@ -161,7 +161,7 @@ async function logDecayExecuted({ client, totalMembers, totalBurnedDkp, executed
       `🔥 **Total de DKP Queimado / Total DKP Burned:** \`-${totalBurnedDkp} DKP\`\n` +
       `🛡️ **Executado por / Triggered by:** \`${executedBy}\``
     )
-    .setFooter({ text: 'NooMercy DKP • Virada Mensal' })
+    .setFooter({ text: 'ClubeDasWinx DKP • Virada Mensal' })
     .setTimestamp();
 
   await sendLog(client, embed);
@@ -220,7 +220,7 @@ async function notifyItemDelivered({ client, memberId, nick, items, deliveredBy 
     const isSingle = items.length === 1;
 
     const embed = new EmbedBuilder()
-      .setTitle(`📦 ENTREGA DE ITEM DE LEILÃO • NOOMERCY`)
+      .setTitle(`📦 ENTREGA DE ITEM DE LEILÃO • CLUBEDASWINX`)
       .setColor('#2ECC71')
       .setDescription(
         `Olá <@${memberId}> (${nick ? `\`${nick}\`` : 'Guerreiro'})! 🎉\n\n` +
@@ -231,7 +231,7 @@ async function notifyItemDelivered({ client, memberId, nick, items, deliveredBy 
         (deliveredBy ? `🛡️ **Entregue por:** \`${deliveredBy}\`\n\n` : '\n') +
         `⚠️ *Por favor, confira seu inventário / correio in-game. Caso haja qualquer divergência ou não tenha recebido, procure a liderança.*`
       )
-      .setFooter({ text: 'Sistema de Entregas NooMercy • Vlad, o Drácula da Shopee' })
+      .setFooter({ text: 'Sistema de Entregas ClubeDasWinx • Vlad, o Drácula da Shopee' })
       .setTimestamp();
 
     await user.send({ embeds: [embed] });

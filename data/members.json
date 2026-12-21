@@ -1,1 +1,65 @@
-{}
+{
+  "273600843251712020": {
+    "userId": "273600843251712020",
+    "userTag": "kasumo_",
+    "history": [
+      {
+        "cp": 625000,
+        "nivel": 83,
+        "classe": "Viper",
+        "date": "2026-12-21T13:27:37.028Z",
+        "approvedBy": "273600843251712020"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "Kudlak",
+    "classe": "Viper",
+    "nivel": 83,
+    "cp": 625000,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584562815446814720/1584562988147409118/image.png?ex=6b2a7ac8&is=6b292948&hm=c47bb5a9c4f8be88fddb529097f42994e2fd28b4c37d2e8feab512302d5ffc58&",
+    "lastApprovedAt": "2026-12-21T13:27:37.028Z",
+    "approvedBy": "273600843251712020"
+  },
+  "302577192947154944": {
+    "userId": "302577192947154944",
+    "userTag": "johnkssilva",
+    "history": [
+      {
+        "cp": 852000,
+        "nivel": 94,
+        "classe": "Akasha",
+        "date": "2026-12-21T13:34:07.800Z",
+        "approvedBy": "Kasumo (Finalização Manual)"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "JohnK",
+    "classe": "Akasha",
+    "nivel": 94,
+    "cp": 852000,
+    "lastApprovedPrint": "https://cdn.discordapp.com/attachments/1584563180334747748/1584563906083291207/Screenshot_2026-12-21-10-30-50-585_com.netmarble.thered.jpg?ex=6b2a7ba2&is=6b292a22&hm=17640f0cce55a75215af668f088220c4ede23267bd092ed0e10de404dbda6dab&",
+    "lastApprovedAt": "2026-12-21T13:34:07.800Z",
+    "approvedBy": "Kasumo (Finalização Manual)"
+  },
+  "1091141681644056586": {
+    "userId": "1091141681644056586",
+    "userTag": "magonegrosjc",
+    "history": [
+      {
+        "cp": 725031,
+        "nivel": 91,
+        "classe": "Viper",
+        "date": "2026-12-21T13:34:11.238Z",
+        "approvedBy": "Kasumo (Finalização Manual)"
+      }
+    ],
+    "pendingSubmission": null,
+    "nick": "ELMAGONツ",
+    "classe": "Viper",
+    "nivel": 91,
+    "cp": 725031,
+    "lastApprovedPrint": null,
+    "lastApprovedAt": "2026-12-21T13:34:11.238Z",
+    "approvedBy": "Kasumo (Finalização Manual)"
+  }
+}

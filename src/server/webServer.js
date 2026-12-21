@@ -60,7 +60,7 @@ function checkPanelAuth(req) {
   return {
     authorized: false,
     status: 401,
-    challenge: 'Basic realm="Painel NooMercy / Kontrabandz"',
+    challenge: 'Basic realm="Painel ClubeDasWinx / ClubeDasWinx"',
     message: 'Autenticação necessária.'
   };
 }
@@ -125,7 +125,7 @@ function startWebServer(client) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({
         online: client.isReady(),
-        guildName: guild ? guild.name : 'Kontrabandz - VAMPIR',
+        guildName: guild ? guild.name : 'ClubeDasWinx - VAMPIR',
         channel: '#leilao-drops',
         activeAuctionsCount: Object.keys((getLeiloes() || {}).active || {}).length
       }));

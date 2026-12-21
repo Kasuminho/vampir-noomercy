@@ -54,7 +54,7 @@ function executeMonthlyDecay(client, channelLogsId, triggeredBy = 'Sistema Autom
       { name: '⚙️ Executado por', value: `${triggeredBy}`, inline: false }
     )
     .setTimestamp()
-    .setFooter({ text: 'Sistema de Economia NooMercy DKP' });
+    .setFooter({ text: 'Sistema de Economia ClubeDasWinx DKP' });
 
   if (client && channelLogsId) {
     client.channels.fetch(channelLogsId)

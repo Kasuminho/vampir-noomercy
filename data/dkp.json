@@ -1,4 +1,29 @@
 {
-  "balances": {},
+  "balances": {
+    "test_u": {
+      "userId": "test_u",
+      "totalDkp": 0,
+      "lockedDkp": 0,
+      "eventsAttended": 0,
+      "lastEvent": null,
+      "lastDate": null
+    },
+    "302577192947154944": {
+      "userId": "302577192947154944",
+      "totalDkp": 0,
+      "lockedDkp": 0,
+      "eventsAttended": 0,
+      "lastEvent": null,
+      "lastDate": null
+    },
+    "1091141681644056586": {
+      "userId": "1091141681644056586",
+      "totalDkp": 0,
+      "lockedDkp": 0,
+      "eventsAttended": 0,
+      "lastEvent": null,
+      "lastDate": null
+    }
+  },
   "history": []
 }

@@ -115,7 +115,7 @@ function buildStaffOverviewEmbed(data) {
     .setTitle('🛡️ PAINEL DE MEMBROS • CONTROLE DA STAFF')
     .setColor('#2ECC71')
     .setDescription(
-      'Visão geral em tempo real de todos os combatentes da guilda **NooMercy**:\n\n' +
+      'Visão geral em tempo real de todos os combatentes da guilda **ClubeDasWinx**:\n\n' +
       `👥 **Combatentes Cadastrados:** \`${data.totalRegistered}\`\n` +
       `✅ **CP em Dia (≤ 7 dias):** \`${data.onTime.length}\` membros\n` +
       `⏳ **CP Atrasado (> 7 dias):** \`${data.overdue.length}\` membros\n` +
@@ -136,7 +136,7 @@ function buildStaffOverviewEmbed(data) {
         inline: false
       }
     )
-    .setFooter({ text: 'Painel Exclusivo da Staff • NooMercy' })
+    .setFooter({ text: 'Painel Exclusivo da Staff • ClubeDasWinx' })
     .setTimestamp();
 
   return embed;
@@ -158,7 +158,7 @@ function buildZeroPresenceEmbed(data) {
       'Membros que possuem ficha cadastrada na guilda, mas **nunca compareceram a nenhum boss** (0 presenças registradas):\n\n' +
       (lines.length > 0 ? lines.join('\n\n') : '✅ *Todos os combatentes cadastrados já participaram de pelo menos 1 boss!*')
     )
-    .setFooter({ text: 'Auditoria de Assiduidade • NooMercy Staff' })
+    .setFooter({ text: 'Auditoria de Assiduidade • ClubeDasWinx Staff' })
     .setTimestamp();
 
   return embed;
@@ -195,7 +195,7 @@ function buildOverdueEmbed(data) {
       `❌ **Sem CP Cadastrado / Novos Membros [${allNoCp.length}]:**\n` +
       (noCpLines.length > 0 ? noCpLines.join('\n') : '✅ *Todos os membros possuem CP cadastrado!*')
     )
-    .setFooter({ text: 'Auditoria de Regularidade de CP • NooMercy' })
+    .setFooter({ text: 'Auditoria de Regularidade de CP • ClubeDasWinx' })
     .setTimestamp();
 
   return embed;
@@ -269,7 +269,7 @@ function buildMemberDetailEmbed(identifier, guild = null) {
           `⚔️ **Presenças em Bosses:** \`0 eventos\`\n\n` +
           `*Peça para o usuário realizar o alistamento no canal oficial (#registro) para liberar acesso e pontuar!*`
         )
-        .setFooter({ text: `ID: ${discordUser.id} • Consulta Staff NooMercy` })
+        .setFooter({ text: `ID: ${discordUser.id} • Consulta Staff ClubeDasWinx` })
         .setTimestamp();
       return { embed };
     }
@@ -319,7 +319,7 @@ function buildMemberDetailEmbed(identifier, guild = null) {
       `📜 **Histórico Recente de DKP:**\n` +
       (memberHistory.length > 0 ? memberHistory.join('\n') : '*Nenhuma movimentação registrada.*')
     )
-    .setFooter({ text: `ID: ${userId} • Consulta Staff NooMercy` })
+    .setFooter({ text: `ID: ${userId} • Consulta Staff ClubeDasWinx` })
     .setTimestamp();
 
   if (memberData.lastApprovedPrint) {
